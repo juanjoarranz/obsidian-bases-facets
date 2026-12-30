@@ -672,7 +672,11 @@ class BasesFacetsRenderChild extends MarkdownRenderChild {
 
 		// Look up Obsidian's declared property types (.obsidian/types.json) for multi/single cardinality checks
 		const declaredPropertyTypes: Record<string, string> = {};
-		const typeManager = (this.plugin.app as any).metadataTypeManager;
+		const typeManager = (
+			this.plugin.app as unknown as {
+				metadataTypeManager?: { getAssignedType?: (prop: string) => unknown };
+			}
+		).metadataTypeManager;
 		if (typeof typeManager?.getAssignedType === "function") {
 			for (const def of this.getActiveFilterDefs(this.activeView)) {
 				const prop = def.property;

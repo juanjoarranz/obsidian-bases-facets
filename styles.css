@@ -62,15 +62,15 @@
 	flex-shrink: 0;
 }
 
-.bf-root.bf-sticky-header .bases-view {
+.bf-root.bf-sticky-header .bf-base-container .bf-base-render-host .bases-view {
 	flex: 1 1 auto;
 	min-height: 0;
-	overflow: auto !important;
+	overflow: auto;
 }
 
 /* Optional clean dashboard mode: hide Obsidian's native Bases toolbar */
-.bf-root.bf-hide-base-toolbar .bases-header {
-	display: none !important;
+.bf-root.bf-hide-base-toolbar .bf-base-container .bf-base-render-host .bases-header {
+	display: none;
 }
 
 .bf-results-badge {

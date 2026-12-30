@@ -538,7 +538,7 @@ export function buildAutoFiltersFromView(
 		return {
 			property,
 			label: inferDisplayLabel(rawProp, baseConfig),
-			type: "auto" as FilterType,
+			type: "auto",
 			...(delimiter ? { delimiter } : {}),
 		};
 	});

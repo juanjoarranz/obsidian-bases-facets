@@ -198,7 +198,7 @@ export class BasesFacetsProbeView extends BasesView {
 			reg.startedAt = performance.now();
 
 			if (entries.length === 0) {
-				const dataKeys = this.data ? Object.keys(this.data as any).join(",") : "null";
+				const dataKeys = this.data ? Object.keys(this.data).join(",") : "null";
 				const hostText = (this.probeEl?.closest(".bf-probe-host")?.textContent ?? "")
 					.replace(/\s+/g, " ")
 					.trim()
@@ -254,9 +254,9 @@ export class BasesProbeHost {
 		this.gotResult = false;
 		params.onStatus?.("starting probe…");
 
-		const clonedBase: BasesConfigFile = JSON.parse(
+		const clonedBase = JSON.parse(
 			JSON.stringify(params.baseConfig ?? {})
-		);
+		) as BasesConfigFile;
 		const activeView =
 			(params.activeViewName
 				? clonedBase.views?.find((v) => v.name === params.activeViewName)

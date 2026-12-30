@@ -326,20 +326,20 @@ export function mergeCompiledFiltersIntoBase(
 	activeViewName?: string,
 	allowedViews?: string[]
 ): BasesConfigFile {
-	const cloned: BasesConfigFile = JSON.parse(JSON.stringify(sourceBase ?? {}));
+	const cloned = JSON.parse(JSON.stringify(sourceBase ?? {})) as BasesConfigFile;
 
 	const combineFilterNodes = (
-		existing: unknown,
+		existing: BasesFilterNode | undefined,
 		added: BasesFilterNode[]
 	): BasesFilterNode | undefined => {
 		if (added.length === 0) {
-			return existing as BasesFilterNode | undefined;
+			return existing;
 		}
 		if (!existing) {
 			return added.length === 1 ? added[0] : { and: added };
 		}
 		return {
-			and: [existing as BasesFilterNode, ...added],
+			and: [existing, ...added],
 		};
 	};
 
@@ -349,7 +349,7 @@ export function mergeCompiledFiltersIntoBase(
 			const byName = new Map(
 				cloned.views
 					.filter((v) => Boolean(v.name))
-					.map((v) => [v.name!, v])
+					.map((v) => [v.name, v])
 			);
 			const filtered = allowedViews
 				.map((name) => byName.get(name))
@@ -374,11 +374,11 @@ export function mergeCompiledFiltersIntoBase(
 		// Apply interactive filters to ALL views (so switching views in native toolbar keeps filters)
 		if (compiledFilters.length > 0) {
 			for (const view of cloned.views) {
-				view.filters = combineFilterNodes(view.filters, compiledFilters) as any;
+				view.filters = combineFilterNodes(view.filters, compiledFilters);
 			}
 		}
 	} else if (compiledFilters.length > 0) {
-		cloned.filters = combineFilterNodes(cloned.filters, compiledFilters) as any;
+		cloned.filters = combineFilterNodes(cloned.filters, compiledFilters);
 	}
 
 	return cloned;
@@ -409,7 +409,7 @@ export function mergeColumnSizesIntoBaseConfig(
 	activeViewName: string,
 	changedSizes: Record<string, number>
 ): { nextConfig: BasesConfigFile; changed: boolean } {
-	const cloned: BasesConfigFile = JSON.parse(JSON.stringify(sourceBase ?? {}));
+	const cloned = JSON.parse(JSON.stringify(sourceBase ?? {})) as BasesConfigFile;
 	const views = cloned.views;
 	if (!Array.isArray(views) || views.length === 0) {
 		return { nextConfig: cloned, changed: false };

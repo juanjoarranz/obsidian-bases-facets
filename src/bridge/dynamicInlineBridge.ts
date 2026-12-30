@@ -132,15 +132,15 @@ export class DynamicInlineBridge implements BaseBridge {
 		const prevScrollTop = prevScroller?.scrollTop ?? 0;
 
 		if (prevHeight > 0) {
-			containerEl.style.minHeight = `${prevHeight}px`;
+			containerEl.setCssStyles({ minHeight: `${prevHeight}px` });
 		}
 
 		const markdown = `\`\`\`base\n${yaml}\n\`\`\``;
 
 		// Double-buffer: mount nextHost inside containerEl hidden (attached to live DOM so Bases paints)
-		const nextHost = document.createElement("div");
-		nextHost.className = "bf-base-render-host bf-base-staging";
-		containerEl.appendChild(nextHost);
+		const nextHost = containerEl.createDiv({
+			cls: "bf-base-render-host bf-base-staging",
+		});
 
 		const nextChild = new MarkdownRenderChild(nextHost);
 		parentComponent.addChild(nextChild);
@@ -187,7 +187,7 @@ export class DynamicInlineBridge implements BaseBridge {
 					nextScroller.scrollTop = prevScrollTop;
 				}
 			}
-			containerEl.style.minHeight = "";
+			containerEl.setCssStyles({ minHeight: "" });
 		});
 
 		// Observe native Bases view switcher button label for view changes

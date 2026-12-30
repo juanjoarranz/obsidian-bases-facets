@@ -163,7 +163,11 @@ export function discoverAvailableProperties(
 	}));
 	const fullScan = scanVaultMetadata(app, baseConfig, activeView?.name, allDefs);
 
-	const typeManager = (app as any).metadataTypeManager;
+	const typeManager = (
+		app as unknown as {
+			metadataTypeManager?: { getAssignedType?: (prop: string) => unknown };
+		}
+	).metadataTypeManager;
 
 	const result: DiscoveredProperty[] = [];
 	for (const [prop, meta] of candidates.entries()) {
@@ -172,10 +176,12 @@ export function discoverAvailableProperties(
 			label: inferDisplayLabel(prop, baseConfig),
 			type: "auto",
 		};
-		const declaredType: string | undefined =
+		const rawDeclared =
 			!prop.includes(".") && typeof typeManager?.getAssignedType === "function"
 				? typeManager.getAssignedType(prop)
 				: undefined;
+		const declaredType =
+			typeof rawDeclared === "string" ? rawDeclared : undefined;
 
 		const allowedTypes = getCompatibleFilterTypes(
 			prop,

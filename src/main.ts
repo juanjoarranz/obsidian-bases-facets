@@ -156,7 +156,7 @@ export default class BasesFacetsPlugin extends Plugin {
 	}
 
 	async loadSettings(): Promise<void> {
-		const loaded = await this.loadData();
+		const loaded = (await this.loadData()) as Partial<BasesFacetsSettings> | null;
 		this.settings = {
 			...DEFAULT_SETTINGS,
 			...(loaded ?? {}),
