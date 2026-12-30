@@ -59,7 +59,7 @@ export default class BasesFacetsPlugin extends Plugin {
 
 		// Command Palette: Insert a new filtered Base block via Visual Configurator
 		this.addCommand({
-			id: "insert-bases-facets-block",
+			id: "insert-filtered-base-block",
 			name: t.cmdInsertBlock,
 			editorCallback: (editor: Editor) => {
 				this.openInsertModal(editor);
