@@ -78,22 +78,18 @@ export class BasesFacetsSettingTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName(t.setClearWorkspaceName)
 			.setDesc(t.setClearWorkspaceDesc(savedCount))
-			.addButton((btn) => {
-				btn.setButtonText(t.setClearWorkspaceBtn);
-				if (typeof btn.setDestructive === "function") {
-					btn.setDestructive();
-				} else {
-					btn.setClass("mod-warning");
-				}
-				return btn
+			.addButton((btn) =>
+				btn
+					.setButtonText(t.setClearWorkspaceBtn)
+					.setClass("mod-warning")
 					.setDisabled(savedCount === 0)
 					.onClick(async () => {
 						this.plugin.settings.workspaceState = {};
 						await this.plugin.saveSettings();
 						new Notice(t.setClearWorkspaceNotice);
 						this.display();
-					});
-			});
+					})
+			);
 
 		new Setting(containerEl)
 			.setName(t.setProbeName)
