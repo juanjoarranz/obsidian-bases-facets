@@ -1,7 +1,7 @@
 {
 	"id": "bases-facets",
 	"name": "Bases Facets",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "1.10.0",
 	"description": "Add dynamic faceted filters, live counts, global search, and presets to Bases.",
 	"author": "Juanjo Arranz",
