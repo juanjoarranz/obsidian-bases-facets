@@ -1,0 +1,1580 @@
+/* ==========================================================================
+   Bases Facets (`bf-*`) — Theme-aware styles for pills & inputs layouts
+   ========================================================================== */
+
+.bf-container {
+	position: relative;
+	width: 100%;
+	margin: 0.4rem 0 0.8rem;
+}
+
+.bf-root {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	width: 100%;
+}
+
+.bf-header {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	width: 100%;
+}
+
+/* Sticky Header mode: self-contained flex viewport (zero double-scroll, zero bleed-through above header) */
+.bf-root.bf-sticky-header {
+	max-height: var(--bf-max-height, 84vh);
+	overflow: hidden;
+	gap: 0.45rem;
+}
+
+.bf-root.bf-sticky-header > .bf-header {
+	position: relative;
+	z-index: 2;
+	flex-shrink: 0;
+	background: var(--background-primary);
+	padding-bottom: 0.35rem;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.bf-root.bf-sticky-header > .bf-base-container {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.bf-root.bf-sticky-header > .bf-base-container > .bf-base-render-host,
+.bf-root.bf-sticky-header .block-language-base,
+.bf-root.bf-sticky-header .bases-embed {
+	flex: 1 1 auto;
+	min-height: 0;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	margin: 0;
+}
+
+.bf-root.bf-sticky-header .bases-header {
+	flex-shrink: 0;
+}
+
+.bf-root.bf-sticky-header .bases-view {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto !important;
+}
+
+/* Optional clean dashboard mode: hide Obsidian's native Bases toolbar */
+.bf-root.bf-hide-base-toolbar .bases-header {
+	display: none !important;
+}
+
+.bf-results-badge {
+	font-size: 0.76rem;
+	color: var(--text-muted);
+	padding: 2px 6px;
+	white-space: nowrap;
+}
+
+.bf-error {
+	padding: 0.65rem 0.9rem;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-error);
+	background: color-mix(in srgb, var(--background-modifier-error) 12%, transparent);
+	color: var(--text-error);
+	font-size: 0.88rem;
+}
+
+/* Offscreen BasesView Probe host (needs height > toolbar so Obsidian triggers lazy Bases query, invisible & zero layout impact) */
+.bf-probe-host {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 320px;
+	height: 140px;
+	overflow: hidden;
+	opacity: 0.001;
+	pointer-events: none;
+	z-index: -1;
+}
+
+.bf-probe-view-inner {
+	min-height: 32px;
+	width: 100%;
+}
+
+.bf-probe-manual-notice {
+	margin: 1rem;
+	padding: 0.85rem 1rem;
+	border-radius: 8px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	font-size: 0.88rem;
+	line-height: 1.5;
+}
+
+.bf-probe-manual-notice p {
+	margin: 0.35rem 0 0;
+	color: var(--text-muted);
+}
+
+/* Utility top row (View Switcher, Presets, PoC Diagnostics, Open .base, Configure) */
+.bf-utility-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.45rem;
+}
+
+/* Reserve top-right corner in Live Preview for Obsidian's hover `</>` Edit block button */
+.markdown-source-view .bf-utility-row,
+.cm-preview-code-block .bf-utility-row {
+	padding-right: 36px;
+}
+
+.bf-utility-left,
+.bf-utility-right {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.bf-global-search {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0 6px 0 8px;
+	height: 26px;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	transition: border-color 0.14s ease;
+}
+
+.bf-global-search:focus-within,
+.bf-global-search.bf-is-active {
+	border-color: var(--interactive-accent);
+}
+
+.bf-global-search-icon {
+	font-size: 0.92rem;
+	line-height: 1;
+	color: var(--text-muted);
+	user-select: none;
+}
+
+.bf-root input.bf-global-search-input {
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-normal);
+	font-size: 0.78rem;
+	padding: 0;
+	height: 22px;
+	width: 140px;
+	transition: width 0.16s ease;
+}
+
+.bf-root input.bf-global-search-input:focus {
+	outline: none;
+	box-shadow: none;
+	width: 185px;
+}
+
+.bf-root button.bf-global-search-clear {
+	appearance: none;
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.7rem;
+	padding: 0 2px;
+	height: 18px;
+	cursor: pointer;
+	box-shadow: none;
+	line-height: 1;
+}
+
+.bf-root button.bf-global-search-clear:hover {
+	color: var(--text-normal);
+	background: transparent;
+}
+
+.bf-view-switcher {
+	display: inline-flex;
+	align-items: center;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	padding: 2px;
+	gap: 2px;
+}
+
+.bf-root button.bf-view-tab {
+	appearance: none;
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.78rem;
+	font-weight: 500;
+	padding: 3px 9px;
+	border-radius: 4px;
+	cursor: pointer;
+	line-height: 1.3;
+	box-shadow: none;
+	height: auto;
+}
+
+.bf-root button.bf-view-tab:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+.bf-root button.bf-view-tab.is-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.bf-presets {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+}
+
+.bf-root button.bf-preset-btn,
+.bf-root button.bf-util-btn {
+	appearance: none;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	font-size: 0.76rem;
+	padding: 3px 8px;
+	border-radius: 5px;
+	cursor: pointer;
+	line-height: 1.3;
+	height: auto;
+	box-shadow: none;
+}
+
+.bf-root button.bf-preset-btn:hover,
+.bf-root button.bf-util-btn:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+	border-color: var(--interactive-accent);
+}
+
+.bf-root button.bf-preset-btn.is-active {
+	border-color: var(--interactive-accent);
+	color: var(--interactive-accent);
+	background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
+	font-weight: 500;
+}
+
+.bf-root button.bf-preset-btn.is-dragging {
+	opacity: 0.45;
+	cursor: grabbing;
+}
+
+.bf-root button.bf-preset-btn.is-drop-before {
+	box-shadow: -3px 0 0 0 var(--interactive-accent);
+}
+
+.bf-root button.bf-preset-btn.is-drop-after {
+	box-shadow: 3px 0 0 0 var(--interactive-accent);
+}
+
+.bf-presets-info {
+	opacity: 0.65;
+	margin-left: 1px;
+}
+
+.bf-presets-info:hover,
+.bf-presets-info:focus {
+	opacity: 1;
+}
+
+.bf-root button.bf-add-preset-btn {
+	appearance: none;
+	border: 1px dashed var(--background-modifier-border-hover, var(--background-modifier-border));
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.76rem;
+	padding: 3px 8px;
+	border-radius: 5px;
+	cursor: pointer;
+	line-height: 1.3;
+	height: auto;
+	box-shadow: none;
+}
+
+.bf-root button.bf-add-preset-btn:hover {
+	color: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+	background: color-mix(in srgb, var(--interactive-accent) 8%, transparent);
+}
+
+.bf-preset-preview-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.bf-preview-chip {
+	font-size: 0.72rem;
+	padding: 2px 6px;
+	border-radius: 4px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-muted);
+	max-width: 230px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bf-preset-checkbox-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.78rem;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.bf-preset-view-row {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 0.76rem;
+	color: var(--text-muted);
+}
+
+.bf-preset-view-select {
+	width: 100%;
+	font-size: 0.8rem;
+	padding: 3px 6px;
+	height: 28px;
+}
+
+.bf-popover button.bf-preset-submit-btn {
+	appearance: none;
+	border: none;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-size: 0.8rem;
+	font-weight: 500;
+	padding: 5px 10px;
+	border-radius: 5px;
+	cursor: pointer;
+	height: auto;
+	box-shadow: none;
+}
+
+.bf-popover button.bf-preset-submit-btn:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.bf-root button.bf-util-btn.is-active {
+	border-color: var(--interactive-accent);
+	color: var(--interactive-accent);
+}
+
+/* Filter Bar */
+.bf-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.bf-layout-inputs {
+	gap: 0.55rem 0.75rem;
+	padding: 0.5rem 0.65rem;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+}
+
+/* Shared filter item wrapper */
+.bf-filter-item {
+	display: inline-flex;
+	align-items: center;
+	position: relative;
+}
+
+/* -------------------- PILLS LAYOUT (My Skills aesthetic) -------------------- */
+.bf-item-pill {
+	border-radius: 6px;
+	border: 1px solid color-mix(in srgb, var(--interactive-accent) 55%, var(--background-modifier-border));
+	background: var(--background-primary);
+	transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.bf-item-pill:hover {
+	border-color: var(--interactive-accent);
+}
+
+.bf-item-pill.bf-is-active {
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+}
+
+.bf-item-pill.bf-is-active.bf-is-exclude {
+	background: var(--text-error);
+	border-color: var(--text-error);
+}
+
+.bf-root button.bf-pill-btn {
+	appearance: none;
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.8rem;
+	padding: 4px 9px;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	line-height: 1.3;
+	height: auto;
+	box-shadow: none;
+	border-radius: 5px;
+}
+
+.bf-root .bf-item-pill:hover button.bf-pill-btn {
+	color: var(--text-normal);
+	background: transparent;
+}
+
+.bf-root .bf-item-pill.bf-is-active button.bf-pill-btn,
+.bf-root .bf-item-pill.bf-is-active:hover button.bf-pill-btn {
+	background: transparent;
+	color: var(--text-on-accent);
+	font-weight: 500;
+}
+
+.bf-pill-label {
+	opacity: 0.85;
+}
+
+.bf-item-pill.bf-is-active .bf-pill-label {
+	opacity: 0.92;
+}
+
+.bf-caret {
+	font-size: 0.7rem;
+	opacity: 0.7;
+}
+
+.bf-formula-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.7rem;
+	font-style: italic;
+	padding: 0 4px;
+	border-radius: 3px;
+	background: var(--background-modifier-border);
+	color: var(--text-muted);
+}
+
+.bf-root button.bf-clear-btn {
+	appearance: none;
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.72rem;
+	padding: 2px 6px 2px 2px;
+	cursor: pointer;
+	opacity: 0.85;
+	height: auto;
+	box-shadow: none;
+}
+
+.bf-root button.bf-clear-btn:hover {
+	background: transparent;
+	opacity: 1;
+}
+
+.bf-root .bf-item-pill.bf-is-active button.bf-clear-btn,
+.bf-root .bf-item-pill.bf-is-active button.bf-clear-btn:hover {
+	background: transparent;
+	color: var(--text-on-accent);
+}
+
+/* -------------------- INPUTS LAYOUT (learn-language aesthetic) -------------------- */
+.bf-item-input {
+	gap: 0.35rem;
+}
+
+.bf-input-label {
+	font-size: 0.8rem;
+	font-weight: 500;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.bf-item-input.bf-is-active .bf-input-label {
+	color: var(--interactive-accent);
+}
+
+.bf-text-input,
+.bf-select-trigger,
+.bf-num-input {
+	font-size: 0.82rem;
+	padding: 4px 8px;
+	border-radius: 5px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	height: 28px;
+	box-sizing: border-box;
+}
+
+.bf-text-input {
+	width: 145px;
+}
+
+.bf-num-input {
+	width: 62px;
+}
+
+.bf-num-full {
+	width: 100%;
+}
+
+.bf-root button.bf-select-trigger {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	min-width: 100px;
+	max-width: 190px;
+	cursor: pointer;
+	box-shadow: none;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	border: 1px solid var(--background-modifier-border);
+}
+
+.bf-select-value {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bf-item-input.bf-is-active .bf-text-input,
+.bf-root .bf-item-input.bf-is-active button.bf-select-trigger,
+.bf-item-input.bf-is-active .bf-num-input {
+	border-color: var(--interactive-accent);
+}
+
+.bf-range-sep {
+	color: var(--text-muted);
+	font-size: 0.8rem;
+}
+
+.bf-segmented {
+	display: inline-flex;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 5px;
+	overflow: hidden;
+	background: var(--background-primary);
+}
+
+.bf-root .bf-segmented button {
+	appearance: none;
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.76rem;
+	padding: 3px 8px;
+	cursor: pointer;
+	height: 26px;
+	box-shadow: none;
+	border-radius: 0;
+}
+
+.bf-root .bf-segmented button.is-selected {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-weight: 500;
+}
+
+/* Reset button */
+.bf-root button.bf-reset-btn {
+	appearance: none;
+	border: 1px solid var(--background-modifier-border);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.78rem;
+	padding: 4px 9px;
+	border-radius: 6px;
+	cursor: pointer;
+	height: auto;
+	box-shadow: none;
+}
+
+.bf-root button.bf-reset-btn:hover {
+	color: var(--text-error);
+	background: transparent;
+	border-color: var(--text-error);
+}
+
+/* -------------------- PORTAL POPOVER -------------------- */
+.bf-popover {
+	position: fixed;
+	z-index: var(--layer-popover, 1000);
+	display: flex;
+	flex-direction: column;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	box-shadow: var(--shadow-s, 0 8px 24px rgba(0, 0, 0, 0.25));
+	overflow: hidden;
+}
+
+.bf-popover-header {
+	padding: 0.45rem;
+	border-bottom: 1px solid var(--background-modifier-border);
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+}
+
+.bf-popover-body {
+	padding: 0.55rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+}
+
+.bf-popover-search {
+	width: 100%;
+	font-size: 0.82rem;
+	padding: 5px 8px;
+	border-radius: 5px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	box-sizing: border-box;
+}
+
+.bf-popover-modes {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.bf-segmented-mini {
+	display: inline-flex;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.bf-popover .bf-segmented-mini button {
+	appearance: none;
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.7rem;
+	font-weight: 600;
+	padding: 2px 6px;
+	cursor: pointer;
+	height: auto;
+	box-shadow: none;
+	border-radius: 0;
+}
+
+.bf-popover .bf-segmented-mini button.is-selected {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.bf-popover .bf-segmented-mini button:disabled,
+.bf-popover button.bf-mode-toggle:disabled {
+	opacity: 0.36;
+	cursor: not-allowed;
+}
+
+.bf-popover button.bf-mode-toggle {
+	appearance: none;
+	border: 1px solid var(--background-modifier-border);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.7rem;
+	font-weight: 600;
+	padding: 2px 6px;
+	border-radius: 4px;
+	cursor: pointer;
+	height: auto;
+	box-shadow: none;
+}
+
+.bf-popover button.bf-mode-toggle.is-exclude {
+	background: var(--text-error);
+	border-color: var(--text-error);
+	color: #fff;
+}
+
+.bf-popover button.bf-link-clear {
+	appearance: none;
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 0.74rem;
+	margin-left: auto;
+	cursor: pointer;
+	padding: 2px 4px;
+	height: auto;
+	box-shadow: none;
+}
+
+.bf-popover button.bf-link-clear:hover {
+	color: var(--text-normal);
+	background: transparent;
+	text-decoration: underline;
+}
+
+.bf-popover-list {
+	overflow-y: auto;
+	padding: 0.25rem;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+.bf-popover button.bf-option-row {
+	appearance: none;
+	border: none;
+	background: transparent;
+	color: var(--text-normal);
+	width: 100%;
+	text-align: left;
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 5px 8px;
+	border-radius: 5px;
+	font-size: 0.82rem;
+	cursor: pointer;
+	height: auto;
+	box-shadow: none;
+}
+
+.bf-popover button.bf-option-row:hover:not(:disabled) {
+	background: var(--background-modifier-hover);
+}
+
+.bf-popover button.bf-option-row.is-selected {
+	background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+	font-weight: 500;
+}
+
+.bf-popover button.bf-option-row.is-zero,
+.bf-popover button.bf-option-row:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.bf-option-divider {
+	height: 1px;
+	margin: 3px 6px;
+	background: var(--background-modifier-border);
+	flex-shrink: 0;
+}
+
+.bf-text-suggestions {
+	display: flex;
+	flex-direction: column;
+	border-top: 1px solid var(--background-modifier-border);
+	margin-top: 2px;
+	padding-top: 4px;
+}
+
+.bf-text-suggestions-header {
+	font-size: 0.7rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--text-muted);
+	padding: 2px 6px 4px;
+}
+
+.bf-text-suggestions-list {
+	max-height: 220px;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+.bf-popover button.bf-text-suggestion-row.is-highlighted {
+	background: var(--background-modifier-hover);
+}
+
+.bf-match-hl {
+	background: color-mix(in srgb, var(--interactive-accent) 26%, transparent);
+	color: inherit;
+	font-weight: 600;
+	border-radius: 2px;
+	padding: 0 1px;
+}
+
+.bf-text-suggestions-footer {
+	font-size: 0.7rem;
+	color: var(--text-muted);
+	text-align: center;
+	padding: 4px 6px 1px;
+	border-top: 1px solid var(--background-modifier-border);
+	margin-top: 3px;
+}
+
+.bf-checkbox {
+	width: 14px;
+	height: 14px;
+	border-radius: 3px;
+	border: 1px solid var(--background-modifier-border-hover, var(--text-muted));
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.68rem;
+	flex-shrink: 0;
+}
+
+.bf-checkbox.is-checked {
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.bf-option-label {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bf-option-count {
+	font-size: 0.72rem;
+	color: var(--text-muted);
+	background: var(--background-secondary);
+	padding: 1px 6px;
+	border-radius: 10px;
+}
+
+.bf-popover-empty,
+.bf-popover-notice {
+	padding: 0.75rem;
+	font-size: 0.8rem;
+	color: var(--text-muted);
+	line-height: 1.45;
+}
+
+.bf-popover-row-inline {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+}
+
+.bf-micro-label {
+	font-size: 0.76rem;
+	color: var(--text-muted);
+	min-width: 52px;
+}
+
+.bf-mini-select,
+.bf-date-input {
+	flex: 1;
+	font-size: 0.8rem;
+	padding: 3px 6px;
+	border-radius: 4px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-normal);
+}
+
+.bf-date-presets {
+	display: flex;
+	gap: 0.3rem;
+	margin-top: 2px;
+}
+
+.bf-date-presets button {
+	flex: 1;
+	font-size: 0.74rem;
+	padding: 3px 6px;
+	border-radius: 4px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	cursor: pointer;
+	height: auto;
+	box-shadow: none;
+}
+
+.bf-date-presets button:hover {
+	color: var(--text-normal);
+	border-color: var(--interactive-accent);
+}
+
+/* -------------------- ZERO-RESULTS BANNER (Option 1) -------------------- */
+.bf-empty-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 0.45rem 0.7rem;
+	border-radius: 6px;
+	border: 1px solid color-mix(in srgb, var(--text-warning, #d97706) 45%, var(--background-modifier-border));
+	background: color-mix(in srgb, var(--text-warning, #d97706) 10%, var(--background-secondary));
+	font-size: 0.8rem;
+	color: var(--text-normal);
+}
+
+.bf-empty-banner-text {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.bf-empty-banner-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.bf-root button.bf-banner-btn {
+	appearance: none;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-size: 0.76rem;
+	font-weight: 500;
+	padding: 3px 9px;
+	border-radius: 5px;
+	cursor: pointer;
+	height: auto;
+	box-shadow: none;
+}
+
+.bf-root button.bf-banner-btn:hover {
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-hover);
+}
+
+.bf-root button.bf-banner-btn.is-primary {
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.bf-root button.bf-banner-btn.is-primary:hover {
+	opacity: 0.92;
+}
+
+/* -------------------- PoC DIAGNOSTICS PANEL -------------------- */
+.bf-diagnostics {
+	padding: 0.6rem 0.75rem;
+	border-radius: 6px;
+	border: 1px dashed var(--background-modifier-border);
+	background: var(--background-secondary);
+	font-size: 0.78rem;
+	color: var(--text-muted);
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+}
+
+.bf-diag-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 1.1rem;
+}
+
+.bf-diag-warn {
+	color: var(--text-warning);
+}
+
+.bf-diag-exprs ul {
+	margin: 0.25rem 0 0 1.2rem;
+	padding: 0;
+}
+
+/* Embedded native Base wrapper (relative for flicker-free double-buffered swaps) */
+.bf-base-container {
+	position: relative;
+	width: 100%;
+}
+
+.bf-base-render-host {
+	width: 100%;
+}
+
+.bf-base-render-host.bf-base-staging {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	opacity: 0;
+	pointer-events: none;
+	z-index: -1;
+}
+
+/* ==========================================================================
+   Visual Configurator Modal (`bf-cfg-*`)
+   ========================================================================== */
+.modal.bf-config-modal {
+	width: min(880px, 92vw);
+	max-width: 92vw;
+}
+
+.bf-cfg {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.bf-cfg-header h2 {
+	margin: 0;
+	font-size: 1.15rem;
+}
+
+.bf-cfg-top-grid {
+	display: grid;
+	grid-template-columns: 2fr 1fr 0.85fr;
+	gap: 0.55rem;
+}
+
+@media (max-width: 680px) {
+	.bf-cfg-top-grid {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+.bf-cfg-field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	font-size: 0.78rem;
+	color: var(--text-muted);
+}
+
+.bf-cfg-field select {
+	font-size: 0.82rem;
+	height: 30px;
+	padding: 2px 6px;
+}
+
+.bf-cfg-toggles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	padding: 0.45rem 0.65rem;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+}
+
+.bf-cfg-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.8rem;
+	color: var(--text-normal);
+	cursor: pointer;
+}
+
+.bf-cfg-inline-input {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.78rem;
+	color: var(--text-muted);
+}
+
+.bf-cfg-inline-input input {
+	width: 68px;
+	height: 24px;
+	font-size: 0.78rem;
+	padding: 2px 6px;
+}
+
+.bf-cfg-views-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	padding: 0.45rem 0.65rem;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+}
+
+.bf-cfg-views-label {
+	font-size: 0.78rem;
+	font-weight: 500;
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.bf-cfg-views-list {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.bf-cfg-view-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.32rem;
+	padding: 2px 8px;
+	border-radius: 5px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	font-size: 0.78rem;
+	color: var(--text-muted);
+	cursor: pointer;
+	user-select: none;
+	transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.bf-cfg-view-chip input {
+	margin: 0;
+	cursor: pointer;
+}
+
+.bf-cfg-view-chip.is-checked {
+	border-color: color-mix(in srgb, var(--interactive-accent) 60%, var(--background-modifier-border));
+	background: color-mix(in srgb, var(--interactive-accent) 12%, var(--background-primary));
+	color: var(--text-normal);
+	font-weight: 500;
+}
+
+.bf-cfg-view-chip.is-locked {
+	cursor: not-allowed;
+	opacity: 0.85;
+}
+
+.bf-cfg-view-chip.is-locked input {
+	cursor: not-allowed;
+}
+
+.bf-cfg-info-wrap {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 2px;
+	cursor: help;
+}
+
+.bf-cfg-info-icon {
+	font-size: 0.95rem;
+	line-height: 1;
+	color: var(--text-muted);
+	transition: color 0.12s ease;
+}
+
+.bf-cfg-info-wrap:hover .bf-cfg-info-icon,
+.bf-cfg-info-wrap:focus .bf-cfg-info-icon {
+	color: var(--interactive-accent);
+}
+
+.bf-tooltip-bubble {
+	position: fixed;
+	width: 290px;
+	max-width: calc(100vw - 24px);
+	padding: 8px 11px;
+	border-radius: 7px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	border: 1px solid var(--background-modifier-border-hover, var(--background-modifier-border));
+	box-shadow: var(--shadow-s, 0 6px 20px rgba(0, 0, 0, 0.28));
+	font-size: 0.82rem;
+	font-weight: 400;
+	line-height: 1.45;
+	white-space: normal;
+	z-index: var(--layer-tooltip, 2000);
+	pointer-events: none;
+	animation: bf-tooltip-in 0.12s ease 40ms both;
+}
+
+@keyframes bf-tooltip-in {
+	from {
+		opacity: 0;
+		transform: translateY(-2px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.bf-cfg-auto-hint {
+	padding: 0.85rem;
+	border-radius: 6px;
+	border: 1px dashed var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	font-size: 0.84rem;
+}
+
+.bf-cfg-columns {
+	display: grid;
+	grid-template-columns: 1fr 1.55fr;
+	gap: 0.75rem;
+	min-height: 290px;
+}
+
+@media (max-width: 720px) {
+	.bf-cfg-columns {
+		grid-template-columns: 1fr;
+	}
+}
+
+.bf-cfg-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 8px;
+	padding: 0.55rem;
+	background: var(--background-primary);
+	max-height: 380px;
+	overflow: hidden;
+}
+
+.bf-cfg-panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.4rem;
+	font-size: 0.82rem;
+}
+
+.bf-cfg-panel-actions {
+	display: flex;
+	gap: 0.3rem;
+}
+
+.bf-cfg-panel-actions button {
+	font-size: 0.72rem;
+	padding: 2px 7px;
+	height: auto;
+}
+
+.bf-cfg-search {
+	width: 100%;
+	font-size: 0.82rem;
+	padding: 4px 8px;
+	box-sizing: border-box;
+}
+
+.bf-cfg-field-list,
+.bf-cfg-selected-list {
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding-right: 2px;
+}
+
+.bf-cfg-field-row {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 4px 6px;
+	border-radius: 5px;
+	cursor: pointer;
+	font-size: 0.82rem;
+}
+
+.bf-cfg-field-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.bf-cfg-field-row.is-checked {
+	background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+}
+
+.bf-cfg-field-name {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	line-height: 1.25;
+}
+
+.bf-cfg-field-name small {
+	font-size: 0.7rem;
+	color: var(--text-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.bf-origin-badge {
+	font-size: 0.68rem;
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	border: 1px solid var(--background-modifier-border);
+	flex-shrink: 0;
+}
+
+.bf-origin-badge.bf-origin-formula {
+	font-style: italic;
+	color: var(--interactive-accent);
+	border-color: color-mix(in srgb, var(--interactive-accent) 45%, var(--background-modifier-border));
+}
+
+.bf-cfg-empty {
+	padding: 1rem;
+	text-align: center;
+	font-size: 0.82rem;
+	color: var(--text-muted);
+}
+
+.bf-cfg-sel-card {
+	position: relative;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	padding: 0.35rem 0.45rem;
+	background: var(--background-secondary);
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	transition: opacity 0.12s ease, border-color 0.12s ease;
+}
+
+.bf-cfg-sel-card.is-dragging {
+	opacity: 0.4;
+}
+
+.bf-cfg-sel-card.bf-drop-before {
+	box-shadow: 0 -2px 0 0 var(--interactive-accent);
+}
+
+.bf-cfg-sel-card.bf-drop-after {
+	box-shadow: 0 2px 0 0 var(--interactive-accent);
+}
+
+.bf-cfg-sel-main {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.bf-drag-handle {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 28px;
+	border-radius: 4px;
+	color: var(--text-faint);
+	cursor: grab;
+	flex-shrink: 0;
+	user-select: none;
+}
+
+.bf-drag-handle:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+.bf-drag-handle:active {
+	cursor: grabbing;
+}
+
+.bf-cfg-sel-inputs {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	gap: 2px;
+}
+
+.bf-cfg-label-input {
+	font-size: 0.8rem;
+	padding: 2px 6px;
+	height: 24px;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.bf-cfg-prop-tag {
+	font-size: 0.68rem;
+	color: var(--text-muted);
+	background: transparent;
+	padding: 0;
+}
+
+.bf-cfg-type-select {
+	font-size: 0.78rem;
+	height: 26px;
+	padding: 2px 4px;
+	width: 118px;
+	flex-shrink: 0;
+}
+
+.bf-cfg-type-fixed {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.76rem;
+	color: var(--text-muted);
+	background: var(--background-primary);
+	border: 1px dashed var(--background-modifier-border);
+	border-radius: 5px;
+	height: 26px;
+	width: 118px;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	user-select: none;
+}
+
+.bf-cfg-icon-btn {
+	padding: 2px 6px;
+	font-size: 0.78rem;
+	height: 26px;
+	min-width: 26px;
+	flex-shrink: 0;
+}
+
+.bf-cfg-icon-btn.is-active {
+	border-color: var(--interactive-accent);
+	color: var(--interactive-accent);
+}
+
+.bf-cfg-icon-btn.is-danger:hover {
+	color: var(--text-error);
+}
+
+.bf-cfg-sel-adv {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.45rem 0.75rem;
+	padding-top: 0.35rem;
+	border-top: 1px dashed var(--background-modifier-border);
+	font-size: 0.78rem;
+}
+
+.bf-cfg-adv-row {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	color: var(--text-muted);
+}
+
+.bf-cfg-adv-row input,
+.bf-cfg-adv-row select {
+	font-size: 0.78rem;
+	height: 24px;
+	padding: 2px 6px;
+}
+
+.bf-cfg-adv-full {
+	width: 100%;
+}
+
+.bf-cfg-adv-full input {
+	flex: 1;
+}
+
+.bf-cfg-preview-wrap {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.bf-cfg-preview-toggle {
+	align-self: flex-start;
+	font-size: 0.78rem;
+	padding: 3px 8px;
+	height: auto;
+}
+
+.bf-cfg-yaml-pre {
+	margin: 0;
+	padding: 0.55rem 0.7rem;
+	border-radius: 6px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	max-height: 180px;
+	overflow: auto;
+	font-size: 0.76rem;
+}
+
+.bf-cfg-footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+	padding-top: 0.25rem;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+/* -------------------- SETTINGS SUPPORT CARD -------------------- */
+.bf-support-card {
+	margin-top: 1.5rem;
+	padding: 1rem 1.15rem;
+	border-radius: 8px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+}
+
+.bf-support-title {
+	margin: 0 0 0.4rem;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.bf-support-desc {
+	margin: 0 0 0.85rem;
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	line-height: 1.45;
+}
+
+.bf-kofi-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 7px 14px;
+	border-radius: 8px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-normal);
+	font-size: var(--font-ui-small);
+	font-weight: 500;
+	text-decoration: none;
+	transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.bf-kofi-btn:hover {
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-hover);
+	text-decoration: none;
+	color: var(--text-normal);
+}
+
+.bf-kofi-icon {
+	display: inline-flex;
+	align-items: center;
+	color: var(--interactive-accent);
+}
