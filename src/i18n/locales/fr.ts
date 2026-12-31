@@ -55,7 +55,12 @@ export const FR: Partial<Messages> = {
 	presetUpdateBtn: "Mettre à jour",
 	presetMenuEdit: "Modifier le préréglage…",
 	presetMenuUpdate: "Mettre à jour avec les filtres actuels",
+	presetMenuMoveToBar: "Déplacer dans la barre visible",
 	presetMenuDelete: "Supprimer le préréglage",
+	presetsDropdownLabel: (count) => `Préréglages (${count})`,
+	presetsOverflowTooltip: (count) =>
+		`${count} préréglage${count === 1 ? "" : "s"} supplémentaire${count === 1 ? "" : "s"} · Cliquez pour ouvrir`,
+	presetsSearchPlaceholder: "Rechercher des préréglages…",
 	presetViewLabel: "Vue associée :",
 	presetViewAny: "Aucune (garder la vue actuelle)",
 	presetTooltip: "Cliquer pour activer/désactiver · Clic droit pour modifier, mettre à jour ou supprimer",
@@ -63,6 +68,11 @@ export const FR: Partial<Messages> = {
 		"Préréglages : cliquez pour appliquer ou effacer. Clic droit pour modifier, mettre à jour ou supprimer.",
 	presetsHelpMulti:
 		"Préréglages : cliquez pour appliquer ou effacer, clic droit pour modifier/mettre à jour/supprimer, ou faites glisser horizontalement pour réorganiser.",
+	dragFilterTooltip: "Faites glisser pour réorganiser le filtre",
+	filtersReorderHelpPills:
+		"Faites glisser les filtres horizontalement pour les réorganiser. Le nouvel ordre est enregistré automatiquement.",
+	filtersReorderHelpInputs:
+		"Faites glisser le libellé d'un filtre horizontalement pour réorganiser les filtres. Le nouvel ordre est enregistré automatiquement.",
 	saveBtn: "💾 Enregistrer l'état",
 	saveTooltip:
 		"Enregistrer l'état des filtres dans le bloc YAML maintenant (aussi enregistré automatiquement à la fermeture/au changement de note)",
@@ -107,6 +117,10 @@ export const FR: Partial<Messages> = {
 	cfgStickyHeaderTooltip:
 		"Garder la barre de filtres et les en-têtes de la Base visibles lors du défilement des grands tableaux.",
 	cfgMaxHeight: "Hauteur max :",
+	cfgMaxVisiblePresets: "Préréglages visibles :",
+	cfgMaxVisiblePresetsTooltip: (defaultLabel) =>
+		`Nombre de préréglages affichés en ligne avant de regrouper le reste dans un menu déroulant. Laissez vide pour la valeur par défaut (${defaultLabel}), saisissez 0 pour tout mettre dans le menu, ou "all" pour illimité.`,
+	cfgMaxVisiblePresetsUnlimited: "all",
 	cfgAvailableFields: "Champs disponibles",
 	cfgSelectedFilters: (count) => `Filtres sélectionnés (${count})`,
 	cfgSearchFields: "Rechercher des champs…",
@@ -186,6 +200,9 @@ export const FR: Partial<Messages> = {
 	setShowCountsName: "Afficher les compteurs en direct par défaut",
 	setShowCountsDesc:
 		"Affiche le nombre de notes correspondantes à côté de chaque option dans les menus.",
+	setMaxVisiblePresetsName: "Préréglages visibles par défaut",
+	setMaxVisiblePresetsDesc:
+		"Nombre maximal de préréglages affichés en ligne avant de regrouper le reste dans un menu déroulant. Utilisez 0 pour tous les mettre dans un menu, ou laissez vide pour illimité.",
 	setTextDebounceName: "Délai de saisie texte (ms)",
 	setTextDebounceDesc:
 		"Temps d'attente après la saisie avant de filtrer à nouveau la Base.",

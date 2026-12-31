@@ -55,7 +55,12 @@ export const EN: Messages = {
 	presetUpdateBtn: "Update preset",
 	presetMenuEdit: "Edit preset…",
 	presetMenuUpdate: "Update with current filters",
+	presetMenuMoveToBar: "Move to visible bar",
 	presetMenuDelete: "Delete preset",
+	presetsDropdownLabel: (count) => `Presets (${count})`,
+	presetsOverflowTooltip: (count) =>
+		`${count} more preset${count === 1 ? "" : "s"} · Click to open`,
+	presetsSearchPlaceholder: "Search presets…",
 	presetViewLabel: "Assigned view:",
 	presetViewAny: "None (keep current view)",
 	presetTooltip: "Click to toggle · Right-click to edit, update, or delete",
@@ -63,6 +68,11 @@ export const EN: Messages = {
 		"Presets: click to apply or clear. Right-click to edit, update with current filters, or delete.",
 	presetsHelpMulti:
 		"Presets: click to apply or clear, right-click to edit/update/delete, or drag horizontally to reorder.",
+	dragFilterTooltip: "Drag to reorder filter",
+	filtersReorderHelpPills:
+		"Drag filters horizontally to reorder them. The new order is saved automatically.",
+	filtersReorderHelpInputs:
+		"Drag any filter label horizontally to reorder filters. The new order is saved automatically.",
 	saveBtn: "💾 Save state",
 	saveTooltip:
 		"Save filter state into the YAML block now (also saved automatically when closing/switching notes)",
@@ -107,6 +117,10 @@ export const EN: Messages = {
 	cfgStickyHeaderTooltip:
 		"Keep the filter bar and Base headers pinned while scrolling through large tables.",
 	cfgMaxHeight: "Max height:",
+	cfgMaxVisiblePresets: "Visible presets:",
+	cfgMaxVisiblePresetsTooltip: (defaultLabel) =>
+		`How many presets to show inline before grouping the rest in a dropdown. Leave empty for plugin default (${defaultLabel}), enter 0 for dropdown only, or "all" for unlimited.`,
+	cfgMaxVisiblePresetsUnlimited: "all",
 	cfgAvailableFields: "Available fields",
 	cfgSelectedFilters: (count) => `Selected filters (${count})`,
 	cfgSearchFields: "Search fields…",
@@ -185,6 +199,9 @@ export const EN: Messages = {
 	setShowCountsName: "Show live option counts by default",
 	setShowCountsDesc:
 		"Display the number of matching notes next to each option in dropdowns.",
+	setMaxVisiblePresetsName: "Default visible presets",
+	setMaxVisiblePresetsDesc:
+		"Maximum number of presets shown inline before grouping the rest in an overflow dropdown. Set to 0 to place all presets in a dropdown, or leave empty for unlimited.",
 	setTextDebounceName: "Text filter debounce (ms)",
 	setTextDebounceDesc:
 		"Wait time after typing before re-filtering the embedded Base.",

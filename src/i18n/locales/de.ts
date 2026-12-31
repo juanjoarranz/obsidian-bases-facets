@@ -55,7 +55,12 @@ export const DE: Partial<Messages> = {
 	presetUpdateBtn: "Vorlage aktualisieren",
 	presetMenuEdit: "Vorlage bearbeiten…",
 	presetMenuUpdate: "Mit aktuellen Filtern aktualisieren",
+	presetMenuMoveToBar: "In die sichtbare Leiste verschieben",
 	presetMenuDelete: "Vorlage löschen",
+	presetsDropdownLabel: (count) => `Vorlagen (${count})`,
+	presetsOverflowTooltip: (count) =>
+		`${count} weitere Vorlage${count === 1 ? "" : "n"} · Klicken zum Öffnen`,
+	presetsSearchPlaceholder: "Vorlagen suchen…",
 	presetViewLabel: "Zugewiesene Ansicht:",
 	presetViewAny: "Keine (aktuelle Ansicht behalten)",
 	presetTooltip: "Klicken zum Umschalten · Rechtsklick zum Bearbeiten, Aktualisieren oder Löschen",
@@ -63,6 +68,11 @@ export const DE: Partial<Messages> = {
 		"Vorlagen: Klicken zum Anwenden oder Zurücksetzen. Rechtsklick zum Bearbeiten, Aktualisieren oder Löschen.",
 	presetsHelpMulti:
 		"Vorlagen: Klicken zum Anwenden oder Zurücksetzen, Rechtsklick zum Bearbeiten/Aktualisieren/Löschen oder horizontal ziehen zum Sortieren.",
+	dragFilterTooltip: "Ziehen, um den Filter neu anzuordnen",
+	filtersReorderHelpPills:
+		"Ziehen Sie die Filter horizontal, um sie neu anzuordnen. Die neue Reihenfolge wird automatisch gespeichert.",
+	filtersReorderHelpInputs:
+		"Ziehen Sie ein beliebiges Filter-Label horizontal, um die Filter neu anzuordnen. Die neue Reihenfolge wird automatisch gespeichert.",
 	saveBtn: "💾 Zustand speichern",
 	saveTooltip:
 		"Filterzustand jetzt im YAML-Block speichern (wird beim Schließen/Wechseln der Notiz auch automatisch gespeichert)",
@@ -107,6 +117,10 @@ export const DE: Partial<Messages> = {
 	cfgStickyHeaderTooltip:
 		"Hält Filterleiste und Tabellenkopf beim Scrollen großer Tabellen oben fixiert.",
 	cfgMaxHeight: "Max. Höhe:",
+	cfgMaxVisiblePresets: "Sichtbare Vorlagen:",
+	cfgMaxVisiblePresetsTooltip: (defaultLabel) =>
+		`Wie viele Vorlagen direkt angezeigt werden, bevor der Rest in ein Dropdown verschoben wird. Leer lassen für Standard (${defaultLabel}), 0 nur für Dropdown oder "all" für unbegrenzt.`,
+	cfgMaxVisiblePresetsUnlimited: "all",
 	cfgAvailableFields: "Verfügbare Felder",
 	cfgSelectedFilters: (count) => `Ausgewählte Filter (${count})`,
 	cfgSearchFields: "Felder suchen…",
@@ -186,6 +200,9 @@ export const DE: Partial<Messages> = {
 	setShowCountsName: "Live-Zähler standardmäßig anzeigen",
 	setShowCountsDesc:
 		"Zeigt die Anzahl passender Notizen neben jeder Option in Dropdowns an.",
+	setMaxVisiblePresetsName: "Standardmäßig sichtbare Vorlagen",
+	setMaxVisiblePresetsDesc:
+		"Maximale Anzahl direkt angezeigter Vorlagen, bevor der Rest in einem Dropdown zusammengefasst wird. 0 legt alle Vorlagen ins Dropdown; leer bedeutet unbegrenzt.",
 	setTextDebounceName: "Textfilter-Verzögerung (ms)",
 	setTextDebounceDesc:
 		"Wartezeit nach dem Tippen, bevor die eingebettete Base neu gefiltert wird.",

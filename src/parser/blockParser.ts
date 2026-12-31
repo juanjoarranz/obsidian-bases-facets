@@ -193,6 +193,27 @@ function parsePresets(raw: unknown): PresetDefinition[] {
 	return presets;
 }
 
+export function parseMaxVisiblePresets(
+	raw: unknown
+): number | null | undefined {
+	if (raw === undefined) return undefined;
+	if (raw === null) return null;
+	if (typeof raw === "number" && Number.isFinite(raw)) {
+		return raw < 0 ? null : Math.floor(raw);
+	}
+	if (typeof raw === "string") {
+		const trimmed = raw.trim().toLowerCase();
+		if (!trimmed) return undefined;
+		if (trimmed === "all" || trimmed === "unlimited" || trimmed === "none") {
+			return null;
+		}
+		if (/^\d+$/.test(trimmed)) {
+			return parseInt(trimmed, 10);
+		}
+	}
+	return undefined;
+}
+
 /**
  * Parse a raw YAML-decoded object from a ```bases-facets``` block into a validated BlockConfig.
  */
@@ -282,6 +303,7 @@ export function parseBlockConfig(raw: unknown): {
 			typeof obj.showBaseToolbar === "boolean" ? obj.showBaseToolbar : undefined,
 		showSearch:
 			typeof obj.showSearch === "boolean" ? obj.showSearch : undefined,
+		maxVisiblePresets: parseMaxVisiblePresets(obj.maxVisiblePresets),
 		stickyHeader:
 			typeof obj.stickyHeader === "boolean" ? obj.stickyHeader : undefined,
 		maxHeight:

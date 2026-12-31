@@ -55,7 +55,12 @@ export const ES: Partial<Messages> = {
 	presetUpdateBtn: "Actualizar preset",
 	presetMenuEdit: "Editar preset…",
 	presetMenuUpdate: "Actualizar con filtros actuales",
+	presetMenuMoveToBar: "Subir a la barra visible",
 	presetMenuDelete: "Eliminar preset",
+	presetsDropdownLabel: (count) => `Presets (${count})`,
+	presetsOverflowTooltip: (count) =>
+		`${count} preset${count === 1 ? "" : "s"} más · Clic para abrir`,
+	presetsSearchPlaceholder: "Buscar presets…",
 	presetViewLabel: "Vista asignada:",
 	presetViewAny: "Ninguna (mantener vista actual)",
 	presetTooltip: "Clic para activar/desactivar · Clic derecho para editar, actualizar o eliminar",
@@ -63,6 +68,11 @@ export const ES: Partial<Messages> = {
 		"Presets: clic para aplicar o limpiar. Clic derecho para editar, actualizar con los filtros actuales o eliminar.",
 	presetsHelpMulti:
 		"Presets: clic para aplicar o limpiar, clic derecho para editar/actualizar/eliminar, o arrastra horizontalmente para reordenar.",
+	dragFilterTooltip: "Arrastra para reordenar el filtro",
+	filtersReorderHelpPills:
+		"Arrastra los filtros horizontalmente para reordenarlos. El nuevo orden se guarda automáticamente.",
+	filtersReorderHelpInputs:
+		"Arrastra la etiqueta de cualquier filtro horizontalmente para reordenarlos. El nuevo orden se guarda automáticamente.",
 	saveBtn: "💾 Guardar estado",
 	saveTooltip:
 		"Guardar el estado de filtros en el bloque YAML ahora (también se guarda automáticamente al cerrar/cambiar de nota)",
@@ -107,6 +117,10 @@ export const ES: Partial<Messages> = {
 	cfgStickyHeaderTooltip:
 		"Mantiene visibles la barra de filtros y las cabeceras de la Base al hacer scroll en tablas grandes.",
 	cfgMaxHeight: "Altura máx.:",
+	cfgMaxVisiblePresets: "Presets visibles:",
+	cfgMaxVisiblePresetsTooltip: (defaultLabel) =>
+		`Cuántos presets mostrar en línea antes de agrupar el resto en un desplegable. Déjalo vacío para usar el valor por defecto del plugin (${defaultLabel}), escribe 0 para poner todos en desplegable, o "all" para mostrarlos todos.`,
+	cfgMaxVisiblePresetsUnlimited: "all",
 	cfgAvailableFields: "Campos disponibles",
 	cfgSelectedFilters: (count) => `Filtros seleccionados (${count})`,
 	cfgSearchFields: "Buscar campos…",
@@ -186,6 +200,9 @@ export const ES: Partial<Messages> = {
 	setShowCountsName: "Mostrar conteo en vivo por defecto",
 	setShowCountsDesc:
 		"Muestra el número de notas coincidentes junto a cada opción en los desplegables.",
+	setMaxVisiblePresetsName: "Presets visibles por defecto",
+	setMaxVisiblePresetsDesc:
+		"Número máximo de presets mostrados en línea antes de agrupar el resto en un desplegable. Usa 0 para poner todos los presets en un desplegable, o déjalo vacío para no poner límite.",
 	setTextDebounceName: "Debounce en filtros de texto (ms)",
 	setTextDebounceDesc:
 		"Tiempo de espera tras escribir antes de volver a filtrar la Base.",

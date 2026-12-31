@@ -24,12 +24,14 @@ export interface BlockDraftInput {
 	showConfigure: boolean;
 	showBaseToolbar: boolean;
 	showSearch: boolean;
+	/** undefined = inherit plugin default, 0 = dropdown only, N > 0 = first N inline, null = unlimited ("all") */
+	maxVisiblePresets?: number | null;
 	stickyHeader: boolean;
 	maxHeight?: string;
 	filters: FilterDefinition[];
 }
 
-function serializeFilterDefinition(
+export function serializeFilterDefinition(
 	def: FilterDefinition,
 	baseConfig?: BasesConfigFile
 ): Record<string, unknown> {
@@ -154,6 +156,13 @@ export function buildBlockYamlObject(
 	if (draft.showSearch) {
 		out.showSearch = true;
 	}
+	if (
+		draft.maxVisiblePresets !== undefined &&
+		draft.maxVisiblePresets !== settings.defaultMaxVisiblePresets
+	) {
+		out.maxVisiblePresets =
+			draft.maxVisiblePresets === null ? "all" : draft.maxVisiblePresets;
+	}
 	if (draft.stickyHeader) {
 		out.stickyHeader = true;
 		if (draft.maxHeight && draft.maxHeight.trim()) {
@@ -221,6 +230,7 @@ export function blockConfigToDraft(
 		showConfigure: config.showConfigure ?? true,
 		showBaseToolbar: config.showBaseToolbar ?? true,
 		showSearch: Boolean(config.showSearch),
+		maxVisiblePresets: config.maxVisiblePresets,
 		stickyHeader: Boolean(config.stickyHeader),
 		maxHeight: config.maxHeight,
 		filters: config.filters.map((f) => ({ ...f })),

@@ -55,7 +55,12 @@ export const PT: Partial<Messages> = {
 	presetUpdateBtn: "Atualizar predefinição",
 	presetMenuEdit: "Editar predefinição…",
 	presetMenuUpdate: "Atualizar com filtros atuais",
+	presetMenuMoveToBar: "Mover para a barra visível",
 	presetMenuDelete: "Excluir predefinição",
+	presetsDropdownLabel: (count) => `Predefinições (${count})`,
+	presetsOverflowTooltip: (count) =>
+		`Mais ${count} predefiniç${count === 1 ? "ão" : "ões"} · Clique para abrir`,
+	presetsSearchPlaceholder: "Buscar predefinições…",
 	presetViewLabel: "Visualização atribuída:",
 	presetViewAny: "Nenhuma (manter visualização atual)",
 	presetTooltip: "Clique para ativar/desativar · Botão direito para editar, atualizar ou excluir",
@@ -63,6 +68,11 @@ export const PT: Partial<Messages> = {
 		"Predefinições: clique para aplicar ou limpar. Botão direito para editar, atualizar ou excluir.",
 	presetsHelpMulti:
 		"Predefinições: clique para aplicar ou limpar, botão direito para editar/atualizar/excluir, ou arraste horizontalmente para reordenar.",
+	dragFilterTooltip: "Arraste para reordenar o filtro",
+	filtersReorderHelpPills:
+		"Arraste os filtros horizontalmente para reordená-los. A nova ordem é salva automaticamente.",
+	filtersReorderHelpInputs:
+		"Arraste o rótulo de qualquer filtro horizontalmente para reordenar os filtros. A nova ordem é salva automaticamente.",
 	saveBtn: "💾 Salvar estado",
 	saveTooltip:
 		"Salvar o estado dos filtros no bloco YAML agora (também salvo automaticamente ao fechar/trocar de nota)",
@@ -107,6 +117,10 @@ export const PT: Partial<Messages> = {
 	cfgStickyHeaderTooltip:
 		"Mantém a barra de filtros e os cabeçalhos da Base fixos ao rolar tabelas grandes.",
 	cfgMaxHeight: "Altura máx.:",
+	cfgMaxVisiblePresets: "Predefinições visíveis:",
+	cfgMaxVisiblePresetsTooltip: (defaultLabel) =>
+		`Quantas predefinições exibir na barra antes de agrupar o restante em um menu suspenso. Deixe vazio para o padrão do plugin (${defaultLabel}), use 0 apenas para menu ou "all" para ilimitado.`,
+	cfgMaxVisiblePresetsUnlimited: "all",
 	cfgAvailableFields: "Campos disponíveis",
 	cfgSelectedFilters: (count) => `Filtros selecionados (${count})`,
 	cfgSearchFields: "Pesquisar campos…",
@@ -186,6 +200,9 @@ export const PT: Partial<Messages> = {
 	setShowCountsName: "Mostrar contagens ao vivo por padrão",
 	setShowCountsDesc:
 		"Exibe o número de notas correspondentes ao lado de cada opção nos menus.",
+	setMaxVisiblePresetsName: "Predefinições visíveis por padrão",
+	setMaxVisiblePresetsDesc:
+		"Número máximo de predefinições exibidas na barra antes de agrupar o restante em um menu suspenso. Use 0 para colocar todas em um menu, ou deixe vazio para ilimitado.",
 	setTextDebounceName: "Atraso do filtro de texto (ms)",
 	setTextDebounceDesc:
 		"Tempo de espera após digitar antes de filtrar novamente a Base.",

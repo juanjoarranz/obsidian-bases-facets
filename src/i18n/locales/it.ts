@@ -55,7 +55,12 @@ export const IT: Partial<Messages> = {
 	presetUpdateBtn: "Aggiorna preset",
 	presetMenuEdit: "Modifica preset…",
 	presetMenuUpdate: "Aggiorna con i filtri correnti",
+	presetMenuMoveToBar: "Sposta nella barra visibile",
 	presetMenuDelete: "Elimina preset",
+	presetsDropdownLabel: (count) => `Preset (${count})`,
+	presetsOverflowTooltip: (count) =>
+		`Altri ${count} preset · Clicca per aprire`,
+	presetsSearchPlaceholder: "Cerca preset…",
 	presetViewLabel: "Vista assegnata:",
 	presetViewAny: "Nessuna (mantieni vista corrente)",
 	presetTooltip: "Clicca per attivare/disattivare · Tasto destro per modificare, aggiornare o eliminare",
@@ -63,6 +68,11 @@ export const IT: Partial<Messages> = {
 		"Preset: clicca per applicare o rimuovere. Tasto destro per modificare, aggiornare o eliminare.",
 	presetsHelpMulti:
 		"Preset: clicca per applicare o rimuovere, tasto destro per modificare/aggiornare/eliminare, oppure trascina orizzontalmente per riordinare.",
+	dragFilterTooltip: "Trascina per riordinare il filtro",
+	filtersReorderHelpPills:
+		"Trascina i filtri orizzontalmente per riordinarli. Il nuovo ordine viene salvato automaticamente.",
+	filtersReorderHelpInputs:
+		"Trascina l'etichetta di qualsiasi filtro orizzontalmente per riordinare i filtri. Il nuovo ordine viene salvato automaticamente.",
 	saveBtn: "💾 Salva stato",
 	saveTooltip:
 		"Salva ora lo stato dei filtri nel blocco YAML (salvato automaticamente anche alla chiusura/cambio nota)",
@@ -107,6 +117,10 @@ export const IT: Partial<Messages> = {
 	cfgStickyHeaderTooltip:
 		"Mantiene la barra dei filtri e le intestazioni della Base fisse in alto durante lo scorrimento di tabelle lunghe.",
 	cfgMaxHeight: "Altezza max:",
+	cfgMaxVisiblePresets: "Preset visibili:",
+	cfgMaxVisiblePresetsTooltip: (defaultLabel) =>
+		`Quanti preset mostrare in linea prima di raggruppare gli altri in un menu a tendina. Lascia vuoto per il valore predefinito (${defaultLabel}), inserisci 0 solo per il menu o "all" per illimitati.`,
+	cfgMaxVisiblePresetsUnlimited: "all",
 	cfgAvailableFields: "Campi disponibili",
 	cfgSelectedFilters: (count) => `Filtri selezionati (${count})`,
 	cfgSearchFields: "Cerca campi…",
@@ -186,6 +200,9 @@ export const IT: Partial<Messages> = {
 	setShowCountsName: "Mostra conteggi in tempo reale per impostazione predefinita",
 	setShowCountsDesc:
 		"Mostra il numero di note corrispondenti accanto a ciascuna opzione nei menu a discesa.",
+	setMaxVisiblePresetsName: "Preset visibili predefiniti",
+	setMaxVisiblePresetsDesc:
+		"Numero massimo di preset mostrati in linea prima di raggruppare gli altri in un menu a tendina. Usa 0 per metterli tutti nel menu, oppure lascia vuoto per nessun limite.",
 	setTextDebounceName: "Ritardo filtro testo (ms)",
 	setTextDebounceDesc:
 		"Tempo di attesa dopo la digitazione prima di filtrare nuovamente la Base.",

@@ -79,6 +79,12 @@ export interface BasesFacetsAppProps {
 		currentView: string,
 		currentSearch?: string
 	) => void;
+	onReorderFilters?: (
+		nextFilters: FilterDefinition[],
+		currentFilters: FilterStateMap,
+		currentView: string,
+		currentSearch?: string
+	) => void;
 	onConfigureBlock?: (
 		defs: FilterDefinition[],
 		currentFilters: FilterStateMap,
@@ -127,6 +133,7 @@ export function BasesFacetsApp({
 	onColumnSizeChanged,
 	onPersistState,
 	onSavePresets,
+	onReorderFilters,
 	onConfigureBlock,
 	hasUnsavedBlockState = false,
 	onFlushBlockState,
@@ -167,6 +174,28 @@ export function BasesFacetsApp({
 	} | null>(null);
 	const justDraggedPresetRef = useRef(false);
 
+	// Overflow presets dropdown state
+	const [isOverflowPresetsOpen, setIsOverflowPresetsOpen] = useState(false);
+	const [overflowPresetsSearch, setOverflowPresetsSearch] = useState("");
+	const overflowPresetsBtnRef = useRef<HTMLButtonElement>(null);
+	const overflowSearchInputRef = useRef<HTMLInputElement>(null);
+
+	// Drag-and-drop horizontal filter reordering (directly in the filter bar)
+	const [draggedFilterIdx, setDraggedFilterIdx] = useState<number | null>(null);
+	const [filterDropTarget, setFilterDropTarget] = useState<{
+		index: number;
+		position: "before" | "after";
+	} | null>(null);
+	const [armedFilterIdx, setArmedFilterIdx] = useState<number | null>(null);
+	const justDraggedFilterRef = useRef(false);
+
+	useEffect(() => {
+		if (armedFilterIdx === null) return;
+		const disarm = () => setArmedFilterIdx(null);
+		window.addEventListener("mouseup", disarm);
+		return () => window.removeEventListener("mouseup", disarm);
+	}, [armedFilterIdx]);
+
 	const baseContainerRef = useRef<HTMLDivElement>(null);
 	const isFirstPersist = useRef(true);
 	const lastChangeWasTyping = useRef(false);
@@ -194,6 +223,16 @@ export function BasesFacetsApp({
 		}
 	}, [editingPreset]);
 
+	useEffect(() => {
+		if (isOverflowPresetsOpen) {
+			window.requestAnimationFrame(() => {
+				overflowSearchInputRef.current?.focus();
+			});
+		} else {
+			setOverflowPresetsSearch("");
+		}
+	}, [isOverflowPresetsOpen]);
+
 	const layout: LayoutMode = blockConfig.layout ?? settings.defaultLayout;
 	const faceted = blockConfig.faceted ?? settings.defaultFaceted;
 	const showCounts = blockConfig.showCounts ?? settings.defaultShowCounts;
@@ -211,7 +250,7 @@ export function BasesFacetsApp({
 	const persistMode: PersistMode = rememberState ? settings.persistenceStorage : "none";
 
 	// Compute active filter definitions (either explicit or auto-generated from the active view)
-	const filterDefs = useMemo<FilterDefinition[]>(() => {
+	const computedFilterDefs = useMemo<FilterDefinition[]>(() => {
 		if (blockConfig.autoFilters || blockConfig.filters.length === 0) {
 			return buildAutoFiltersFromView(baseConfig, activeView);
 		}
@@ -227,6 +266,12 @@ export function BasesFacetsApp({
 			};
 		});
 	}, [blockConfig.autoFilters, blockConfig.filters, baseConfig, activeView]);
+
+	const [filterDefs, setFilterDefs] = useState<FilterDefinition[]>(computedFilterDefs);
+
+	useEffect(() => {
+		setFilterDefs(computedFilterDefs);
+	}, [computedFilterDefs]);
 
 	// Resolve `type: "auto"` to concrete control types based on discovered data
 	const resolvedTypes = useMemo(() => {
@@ -754,11 +799,14 @@ export function BasesFacetsApp({
 
 	const handlePresetContextMenu = (
 		e: React.MouseEvent,
-		preset: PresetDefinition
+		preset: PresetDefinition,
+		opts?: { fromOverflow?: boolean }
 	) => {
 		e.preventDefault();
 		e.stopPropagation();
-		const anchorEl = e.currentTarget as HTMLElement;
+		const anchorEl = opts?.fromOverflow
+			? overflowPresetsBtnRef.current
+			: (e.currentTarget as HTMLElement);
 
 		const menu = new Menu();
 		menu.addItem((item) =>
@@ -767,6 +815,7 @@ export function BasesFacetsApp({
 				.setIcon("pencil")
 				.onClick(() => {
 					setIsAddPresetOpen(false);
+					setIsOverflowPresetsOpen(false);
 					setEditPresetName(preset.name);
 					setEditPresetView(preset.view ?? "");
 					setEditingPreset({ originalName: preset.name, anchorEl });
@@ -796,12 +845,36 @@ export function BasesFacetsApp({
 					commitPresets(nextPresets);
 				})
 		);
+		if (
+			opts?.fromOverflow &&
+			effectiveMaxVisiblePresets !== null &&
+			effectiveMaxVisiblePresets !== undefined &&
+			effectiveMaxVisiblePresets > 0
+		) {
+			menu.addItem((item) =>
+				item
+					.setTitle(t.presetMenuMoveToBar)
+					.setIcon("pin")
+					.onClick(() => {
+						const idx = presets.findIndex((p) => p.name === preset.name);
+						if (idx <= 0) return;
+						const nextPresets = [...presets];
+						const [moved] = nextPresets.splice(idx, 1);
+						nextPresets.unshift(moved);
+						setIsOverflowPresetsOpen(false);
+						commitPresets(nextPresets);
+					})
+			);
+		}
 		menu.addItem((item) =>
 			item
 				.setTitle(t.presetMenuDelete)
 				.setIcon("trash-2")
 				.onClick(() => {
 					const nextPresets = presets.filter((p) => p.name !== preset.name);
+					if (nextPresets.length === 0) {
+						setIsOverflowPresetsOpen(false);
+					}
 					commitPresets(nextPresets);
 				})
 		);
@@ -815,14 +888,24 @@ export function BasesFacetsApp({
 		e.dataTransfer.setData("text/plain", String(idx));
 	};
 
-	const handlePresetDragOver = (e: React.DragEvent, idx: number) => {
+	const handlePresetDragOver = (
+		e: React.DragEvent,
+		idx: number,
+		axis: "horizontal" | "vertical" = "horizontal"
+	) => {
 		if (draggedPresetIdx === null) return;
 		e.preventDefault();
 		e.stopPropagation();
 		e.dataTransfer.dropEffect = "move";
 		const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
 		const position: "before" | "after" =
-			e.clientX < rect.left + rect.width / 2 ? "before" : "after";
+			axis === "vertical"
+				? e.clientY < rect.top + rect.height / 2
+					? "before"
+					: "after"
+				: e.clientX < rect.left + rect.width / 2
+					? "before"
+					: "after";
 		setPresetDropTarget((prev) =>
 			prev && prev.index === idx && prev.position === position
 				? prev
@@ -867,6 +950,83 @@ export function BasesFacetsApp({
 		}, 100);
 	};
 
+	const canReorderFilters = Boolean(onReorderFilters) && filterDefs.length > 1;
+
+	const handleFilterDragStart = (e: React.DragEvent, idx: number) => {
+		if (!canReorderFilters) {
+			e.preventDefault();
+			return;
+		}
+		if (layout === "inputs" && armedFilterIdx !== idx) {
+			e.preventDefault();
+			return;
+		}
+		e.stopPropagation();
+		setDraggedFilterIdx(idx);
+		e.dataTransfer.effectAllowed = "move";
+		e.dataTransfer.setData("text/plain", `bf-filter:${idx}`);
+	};
+
+	const handleFilterDragOver = (e: React.DragEvent, idx: number) => {
+		if (draggedFilterIdx === null) return;
+		e.preventDefault();
+		e.stopPropagation();
+		e.dataTransfer.dropEffect = "move";
+		const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+		const position: "before" | "after" =
+			e.clientX < rect.left + rect.width / 2 ? "before" : "after";
+		setFilterDropTarget((prev) =>
+			prev && prev.index === idx && prev.position === position
+				? prev
+				: { index: idx, position }
+		);
+	};
+
+	const handleFilterDrop = (e: React.DragEvent, idx: number) => {
+		e.preventDefault();
+		e.stopPropagation();
+		if (draggedFilterIdx === null) return;
+		const fromIdx = draggedFilterIdx;
+		const pos =
+			filterDropTarget && filterDropTarget.index === idx
+				? filterDropTarget.position
+				: "before";
+		const rawTarget = pos === "after" ? idx + 1 : idx;
+		const adjustedTarget = fromIdx < rawTarget ? rawTarget - 1 : rawTarget;
+
+		setDraggedFilterIdx(null);
+		setFilterDropTarget(null);
+		setArmedFilterIdx(null);
+		justDraggedFilterRef.current = true;
+		window.setTimeout(() => {
+			justDraggedFilterRef.current = false;
+		}, 120);
+
+		if (
+			adjustedTarget === fromIdx ||
+			adjustedTarget < 0 ||
+			adjustedTarget >= filterDefs.length
+		) {
+			return;
+		}
+
+		const nextDefs = [...filterDefs];
+		const [moved] = nextDefs.splice(fromIdx, 1);
+		nextDefs.splice(adjustedTarget, 0, moved);
+		setFilterDefs(nextDefs);
+		onReorderFilters?.(nextDefs, filterState, activeView, activeGlobalSearch);
+	};
+
+	const handleFilterDragEnd = () => {
+		setDraggedFilterIdx(null);
+		setFilterDropTarget(null);
+		setArmedFilterIdx(null);
+		justDraggedFilterRef.current = true;
+		window.setTimeout(() => {
+			justDraggedFilterRef.current = false;
+		}, 120);
+	};
+
 	const handleViewSelect = (nextView: string) => {
 		if (nextView === activeView) return;
 		lastChangeWasTyping.current = false;
@@ -886,6 +1046,47 @@ export function BasesFacetsApp({
 		persistMode,
 		lastPersistAt,
 	};
+
+	const effectiveMaxVisiblePresets =
+		blockConfig.maxVisiblePresets !== undefined
+			? blockConfig.maxVisiblePresets
+			: settings.defaultMaxVisiblePresets;
+
+	const { visiblePresets, overflowPresets } = useMemo(() => {
+		if (
+			effectiveMaxVisiblePresets === null ||
+			effectiveMaxVisiblePresets === undefined ||
+			presets.length <= effectiveMaxVisiblePresets
+		) {
+			return { visiblePresets: presets, overflowPresets: [] as PresetDefinition[] };
+		}
+		if (effectiveMaxVisiblePresets <= 0) {
+			return { visiblePresets: [] as PresetDefinition[], overflowPresets: presets };
+		}
+		return {
+			visiblePresets: presets.slice(0, effectiveMaxVisiblePresets),
+			overflowPresets: presets.slice(effectiveMaxVisiblePresets),
+		};
+	}, [presets, effectiveMaxVisiblePresets]);
+
+	const activeOverflowPreset = useMemo(
+		() => overflowPresets.find((p) => activePresetNames.has(p.name)) ?? null,
+		[overflowPresets, activePresetNames]
+	);
+
+	const filteredOverflowPresets = useMemo(() => {
+		const q = overflowPresetsSearch.trim().toLowerCase();
+		const items = overflowPresets.map((preset, localIdx) => ({
+			preset,
+			globalIdx: visiblePresets.length + localIdx,
+		}));
+		if (!q) return items;
+		return items.filter(
+			({ preset }) =>
+				preset.name.toLowerCase().includes(q) ||
+				(preset.view && preset.view.toLowerCase().includes(q))
+		);
+	}, [overflowPresets, overflowPresetsSearch, visiblePresets.length]);
 
 	const canAddPreset =
 		Boolean(onSavePresets) && totalActiveCount > 0 && activePresetNames.size === 0;
@@ -930,7 +1131,7 @@ export function BasesFacetsApp({
 
 						{(presets.length > 0 || canAddPreset) && (
 							<div className="bf-presets">
-								{presets.map((preset, idx) => {
+								{visiblePresets.map((preset, idx) => {
 									const isPresetActive = activePresetNames.has(preset.name);
 									const canDrag = Boolean(onSavePresets) && presets.length > 1;
 									const isDragging = draggedPresetIdx === idx;
@@ -959,7 +1160,9 @@ export function BasesFacetsApp({
 												canDrag ? (e) => handlePresetDragStart(e, idx) : undefined
 											}
 											onDragOver={
-												canDrag ? (e) => handlePresetDragOver(e, idx) : undefined
+												canDrag
+													? (e) => handlePresetDragOver(e, idx, "horizontal")
+													: undefined
 											}
 											onDrop={canDrag ? (e) => handlePresetDrop(e, idx) : undefined}
 											onDragEnd={canDrag ? handlePresetDragEnd : undefined}
@@ -968,6 +1171,134 @@ export function BasesFacetsApp({
 										</button>
 									);
 								})}
+
+								{overflowPresets.length > 0 && (
+									<>
+										<button
+											ref={overflowPresetsBtnRef}
+											type="button"
+											className={`bf-preset-btn bf-presets-overflow-btn ${activeOverflowPreset ? "is-active" : ""} ${isOverflowPresetsOpen ? "is-open" : ""}`}
+											aria-expanded={isOverflowPresetsOpen}
+											title={t.presetsOverflowTooltip(overflowPresets.length)}
+											onClick={() => setIsOverflowPresetsOpen((p) => !p)}
+										>
+											{activeOverflowPreset
+												? overflowPresets.length > 1
+													? `★ ${activeOverflowPreset.name} (+${overflowPresets.length - 1}) ▾`
+													: `★ ${activeOverflowPreset.name} ▾`
+												: effectiveMaxVisiblePresets === 0
+													? `★ ${t.presetsDropdownLabel(overflowPresets.length)} ▾`
+													: `+${overflowPresets.length} ▾`}
+										</button>
+
+										<Popover
+											anchorEl={overflowPresetsBtnRef.current}
+											isOpen={isOverflowPresetsOpen}
+											onClose={() => setIsOverflowPresetsOpen(false)}
+											minWidth={220}
+										>
+											<div className="bf-popover-body">
+												{overflowPresets.length > 5 && (
+													<input
+														ref={overflowSearchInputRef}
+														type="text"
+														className="bf-popover-search"
+														placeholder={t.presetsSearchPlaceholder}
+														value={overflowPresetsSearch}
+														onChange={(e) => setOverflowPresetsSearch(e.target.value)}
+														onKeyDown={(e) => {
+															e.stopPropagation();
+															if (e.key === "Escape") {
+																setIsOverflowPresetsOpen(false);
+															}
+														}}
+													/>
+												)}
+												<div className="bf-popover-list bf-presets-overflow-list">
+													{filteredOverflowPresets.length === 0 ? (
+														<div className="bf-popover-empty">{t.noMatchingOptions}</div>
+													) : (
+														filteredOverflowPresets.map(({ preset, globalIdx }) => {
+															const isPresetActive = activePresetNames.has(preset.name);
+															const canDragOverflow =
+																Boolean(onSavePresets) &&
+																presets.length > 1 &&
+																!overflowPresetsSearch.trim();
+															const isDragging = draggedPresetIdx === globalIdx;
+															const isDropAbove =
+																presetDropTarget?.index === globalIdx &&
+																presetDropTarget.position === "before" &&
+																draggedPresetIdx !== globalIdx;
+															const isDropBelow =
+																presetDropTarget?.index === globalIdx &&
+																presetDropTarget.position === "after" &&
+																draggedPresetIdx !== globalIdx;
+															return (
+																<button
+																	key={preset.name}
+																	type="button"
+																	draggable={canDragOverflow}
+																	className={`bf-overflow-preset-row ${isPresetActive ? "is-active" : ""} ${isDragging ? "is-dragging" : ""} ${isDropAbove ? "is-drop-above" : ""} ${isDropBelow ? "is-drop-below" : ""}`}
+																	title={t.presetTooltip}
+																	onClick={() => {
+																		if (justDraggedPresetRef.current) return;
+																		handleApplyPreset(preset);
+																		setIsOverflowPresetsOpen(false);
+																	}}
+																	onContextMenu={(e) =>
+																		handlePresetContextMenu(e, preset, {
+																			fromOverflow: true,
+																		})
+																	}
+																	onDragStart={
+																		canDragOverflow
+																			? (e) => handlePresetDragStart(e, globalIdx)
+																			: undefined
+																	}
+																	onDragOver={
+																		canDragOverflow
+																			? (e) =>
+																					handlePresetDragOver(
+																						e,
+																						globalIdx,
+																						"vertical"
+																					)
+																			: undefined
+																	}
+																	onDrop={
+																		canDragOverflow
+																			? (e) => handlePresetDrop(e, globalIdx)
+																			: undefined
+																	}
+																	onDragEnd={
+																		canDragOverflow ? handlePresetDragEnd : undefined
+																	}
+																>
+																	{canDragOverflow && (
+																		<span
+																			className="bf-overflow-drag-grip"
+																			aria-hidden="true"
+																		>
+																			⋮⋮
+																		</span>
+																	)}
+																	<span className="bf-overflow-preset-name">
+																		★ {preset.name}
+																	</span>
+																	{preset.view && (
+																		<span className="bf-overflow-preset-view">
+																			{preset.view}
+																		</span>
+																	)}
+																</button>
+															);
+														})
+													)}
+												</div>
+											</div>
+										</Popover>
+									</>
+								)}
 
 								{presets.length > 0 && (
 									<InfoTooltip
@@ -1211,29 +1542,83 @@ export function BasesFacetsApp({
 
 			{/* Filter bar (supports both `pills` and `inputs` layouts) */}
 			<div className={`bf-bar bf-layout-${layout}`}>
-				{filterDefs.map((def) => {
+				{filterDefs.map((def, idx) => {
 					const rType = resolvedTypes.get(def.property) ?? "select";
+					const isDraggingFilter = draggedFilterIdx === idx;
+					const isDropBefore =
+						filterDropTarget?.index === idx &&
+						filterDropTarget.position === "before" &&
+						draggedFilterIdx !== idx;
+					const isDropAfter =
+						filterDropTarget?.index === idx &&
+						filterDropTarget.position === "after" &&
+						draggedFilterIdx !== idx;
+					const isSlotDraggable =
+						canReorderFilters &&
+						(layout === "pills" || armedFilterIdx === idx);
+
 					return (
-						<FilterControl
+						<div
 							key={def.property}
-							blockUid={blockUid}
-							def={def}
-							resolvedType={rType}
-							value={effectiveFilterState[def.property]}
-							options={facetOptionsByProp.get(def.property) ?? []}
-							layout={layout}
-							showCounts={showCounts}
-							textDebounceMs={settings.textDebounceMs}
-							isUnsupportedFormula={
-								!discovery.pendingProbe && unsupportedFormulaSet.has(def.property)
-							}
-							supportsAll={supportsAllByProp.get(def.property) ?? false}
-							modeCaps={modeCapsByProp.get(def.property)}
-							textCandidates={textCandidatesByProp.get(def.property)}
-							onChange={(next, isTyping) =>
-								handleFilterChange(def.property, next, isTyping)
-							}
-						/>
+							className={`bf-filter-slot ${canReorderFilters ? "is-reorderable" : ""} ${isDraggingFilter ? "is-dragging" : ""} ${isDropBefore ? "is-drop-before" : ""} ${isDropAfter ? "is-drop-after" : ""}`}
+							draggable={isSlotDraggable}
+							onMouseOverCapture={(e) => {
+								if (!canReorderFilters || layout !== "inputs" || draggedFilterIdx !== null) {
+									return;
+								}
+								const target = e.target as HTMLElement | null;
+								if (target?.closest(".bf-input-label")) {
+									if (armedFilterIdx !== idx) setArmedFilterIdx(idx);
+								} else if (armedFilterIdx === idx) {
+									setArmedFilterIdx(null);
+								}
+							}}
+							onMouseLeave={() => {
+								if (armedFilterIdx === idx && draggedFilterIdx === null) {
+									setArmedFilterIdx(null);
+								}
+							}}
+							onMouseDownCapture={(e) => {
+								if (!canReorderFilters || layout !== "inputs") return;
+								const target = e.target as HTMLElement | null;
+								if (target?.closest(".bf-input-label")) {
+									setArmedFilterIdx(idx);
+								} else if (armedFilterIdx !== null) {
+									setArmedFilterIdx(null);
+								}
+							}}
+							onClickCapture={(e) => {
+								if (justDraggedFilterRef.current) {
+									e.stopPropagation();
+									e.preventDefault();
+								}
+							}}
+							onDragStart={(e) => handleFilterDragStart(e, idx)}
+							onDragOver={(e) => handleFilterDragOver(e, idx)}
+							onDrop={(e) => handleFilterDrop(e, idx)}
+							onDragEnd={handleFilterDragEnd}
+						>
+							<FilterControl
+								blockUid={blockUid}
+								def={def}
+								resolvedType={rType}
+								value={effectiveFilterState[def.property]}
+								options={facetOptionsByProp.get(def.property) ?? []}
+								layout={layout}
+								showCounts={showCounts}
+								textDebounceMs={settings.textDebounceMs}
+								isUnsupportedFormula={
+									!discovery.pendingProbe && unsupportedFormulaSet.has(def.property)
+								}
+								supportsAll={supportsAllByProp.get(def.property) ?? false}
+								modeCaps={modeCapsByProp.get(def.property)}
+								textCandidates={textCandidatesByProp.get(def.property)}
+								reorderable={canReorderFilters}
+								onChange={(next, isTyping) =>
+									handleFilterChange(def.property, next, isTyping)
+								}
+							/>
+						</div>
 					);
 				})}
 
@@ -1246,6 +1631,18 @@ export function BasesFacetsApp({
 					>
 						{t.reset(totalActiveCount)}
 					</button>
+				)}
+
+				{canReorderFilters && (
+					<InfoTooltip
+						id={`bf-filters-help-${blockUid}`}
+						className="bf-filters-info"
+						text={
+							layout === "inputs"
+								? t.filtersReorderHelpInputs
+								: t.filtersReorderHelpPills
+						}
+					/>
 				)}
 			</div>
 

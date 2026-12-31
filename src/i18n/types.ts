@@ -55,12 +55,19 @@ export interface Messages {
 	presetUpdateBtn: string;
 	presetMenuEdit: string;
 	presetMenuUpdate: string;
+	presetMenuMoveToBar: string;
 	presetMenuDelete: string;
 	presetViewLabel: string;
 	presetViewAny: string;
 	presetTooltip: string;
+	presetsDropdownLabel: (count: number) => string;
+	presetsOverflowTooltip: (count: number) => string;
+	presetsSearchPlaceholder: string;
 	presetsHelpSingle: string;
 	presetsHelpMulti: string;
+	dragFilterTooltip: string;
+	filtersReorderHelpPills: string;
+	filtersReorderHelpInputs: string;
 	saveBtn: string;
 	saveTooltip: string;
 	configureBtn: string;
@@ -97,6 +104,9 @@ export interface Messages {
 	resultsBadge: (filtered: number, total: number, hasFilters: boolean) => string;
 	cfgStickyHeaderTooltip: string;
 	cfgMaxHeight: string;
+	cfgMaxVisiblePresets: string;
+	cfgMaxVisiblePresetsTooltip: (defaultLabel: string) => string;
+	cfgMaxVisiblePresetsUnlimited: string;
 	cfgAvailableFields: string;
 	cfgSelectedFilters: (count: number) => string;
 	cfgSearchFields: string;
@@ -160,6 +170,8 @@ export interface Messages {
 	setFacetedDesc: string;
 	setShowCountsName: string;
 	setShowCountsDesc: string;
+	setMaxVisiblePresetsName: string;
+	setMaxVisiblePresetsDesc: string;
 	setTextDebounceName: string;
 	setTextDebounceDesc: string;
 	setDiagnosticsName: string;

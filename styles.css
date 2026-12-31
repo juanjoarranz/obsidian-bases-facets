@@ -289,6 +289,90 @@
 	box-shadow: 3px 0 0 0 var(--interactive-accent);
 }
 
+.bf-root button.bf-presets-overflow-btn.is-open {
+	border-color: var(--interactive-accent);
+	color: var(--text-normal);
+}
+
+.bf-presets-overflow-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	max-height: 260px;
+	overflow-y: auto;
+}
+
+button.bf-overflow-preset-row {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	width: 100%;
+	padding: 5px 8px;
+	border: 1px solid transparent;
+	border-radius: 5px;
+	background: transparent;
+	color: var(--text-normal);
+	font-size: 0.82rem;
+	text-align: left;
+	cursor: pointer;
+	height: auto;
+	box-shadow: none;
+}
+
+button.bf-overflow-preset-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+button.bf-overflow-preset-row.is-active {
+	color: var(--interactive-accent);
+	background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+	border-color: color-mix(in srgb, var(--interactive-accent) 45%, transparent);
+	font-weight: 500;
+}
+
+button.bf-overflow-preset-row.is-dragging {
+	opacity: 0.45;
+	cursor: grabbing;
+}
+
+button.bf-overflow-preset-row.is-drop-above {
+	box-shadow: 0 -2px 0 0 var(--interactive-accent);
+}
+
+button.bf-overflow-preset-row.is-drop-below {
+	box-shadow: 0 2px 0 0 var(--interactive-accent);
+}
+
+.bf-overflow-drag-grip {
+	font-size: 0.72rem;
+	letter-spacing: -1px;
+	color: var(--text-faint);
+	cursor: grab;
+	flex-shrink: 0;
+}
+
+button.bf-overflow-preset-row:hover .bf-overflow-drag-grip {
+	color: var(--text-muted);
+}
+
+.bf-overflow-preset-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bf-overflow-preset-view {
+	font-size: 0.7rem;
+	color: var(--text-muted);
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	padding: 0 5px;
+	flex-shrink: 0;
+}
+
 .bf-presets-info {
 	opacity: 0.65;
 	margin-left: 1px;
@@ -392,6 +476,53 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.4rem;
+}
+
+.bf-filter-slot {
+	display: inline-flex;
+	align-items: center;
+	border-radius: 6px;
+}
+
+.bf-filter-slot.is-dragging {
+	opacity: 0.45;
+	cursor: grabbing;
+}
+
+.bf-filter-slot.is-drop-before {
+	box-shadow: -3px 0 0 0 var(--interactive-accent);
+}
+
+.bf-filter-slot.is-drop-after {
+	box-shadow: 3px 0 0 0 var(--interactive-accent);
+}
+
+.bf-layout-inputs .bf-filter-slot.is-reorderable .bf-input-label {
+	cursor: grab;
+	user-select: none;
+	border-radius: 4px;
+	padding: 2px 4px;
+	margin-left: -4px;
+	transition: background 0.12s ease, color 0.12s ease;
+}
+
+.bf-layout-inputs .bf-filter-slot.is-reorderable .bf-input-label:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+.bf-layout-inputs .bf-filter-slot.is-reorderable .bf-input-label:active {
+	cursor: grabbing;
+}
+
+.bf-filters-info {
+	opacity: 0.65;
+	margin-left: 1px;
+}
+
+.bf-filters-info:hover,
+.bf-filters-info:focus {
+	opacity: 1;
 }
 
 .bf-layout-inputs {
@@ -1039,10 +1170,16 @@
 	max-width: 92vw;
 }
 
+.modal.bf-config-modal .modal-content {
+	overflow-x: hidden;
+}
+
 .bf-cfg {
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
+	min-width: 0;
+	max-width: 100%;
 }
 
 .bf-cfg-header h2 {
@@ -1052,13 +1189,14 @@
 
 .bf-cfg-top-grid {
 	display: grid;
-	grid-template-columns: 2fr 1fr 0.85fr;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.85fr);
 	gap: 0.55rem;
+	min-width: 0;
 }
 
 @media (max-width: 680px) {
 	.bf-cfg-top-grid {
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	}
 }
 
@@ -1068,12 +1206,20 @@
 	gap: 0.25rem;
 	font-size: 0.78rem;
 	color: var(--text-muted);
+	min-width: 0;
+	max-width: 100%;
 }
 
 .bf-cfg-field select {
 	font-size: 0.82rem;
 	height: 30px;
 	padding: 2px 6px;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .bf-cfg-toggles {
@@ -1233,14 +1379,15 @@
 
 .bf-cfg-columns {
 	display: grid;
-	grid-template-columns: 1fr 1.55fr;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
 	gap: 0.75rem;
 	min-height: 290px;
+	min-width: 0;
 }
 
 @media (max-width: 720px) {
 	.bf-cfg-columns {
-		grid-template-columns: 1fr;
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 
@@ -1253,6 +1400,7 @@
 	padding: 0.55rem;
 	background: var(--background-primary);
 	max-height: 380px;
+	min-width: 0;
 	overflow: hidden;
 }
 
@@ -1317,11 +1465,18 @@
 	line-height: 1.25;
 }
 
+.bf-cfg-field-name span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .bf-cfg-field-name small {
 	font-size: 0.7rem;
 	color: var(--text-muted);
 	overflow: hidden;
 	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .bf-origin-badge {
@@ -1420,6 +1575,10 @@
 	color: var(--text-muted);
 	background: transparent;
 	padding: 0;
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .bf-cfg-type-select {

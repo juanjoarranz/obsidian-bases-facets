@@ -1,6 +1,6 @@
 {
   "name": "bases-facets",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Add dynamic faceted filters, live counts, global search, and presets to Bases.",
   "main": "main.js",
   "scripts": {

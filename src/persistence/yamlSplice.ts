@@ -103,3 +103,38 @@ export function splicePresetsIntoBlockLines(
 
 	return [...cleaned, ...presetLines];
 }
+
+/**
+ * Replace or insert the `filters:` YAML section inside a fenced code block's inner lines,
+ * placing it cleanly before `state:` (or at the end) while preserving comments and presets.
+ */
+export function spliceFiltersIntoBlockLines(
+	innerLines: string[],
+	serializedFilters: Record<string, unknown>[],
+	yamlSerializer: (obj: unknown) => string,
+	stripAutoFilters = false
+): string[] {
+	let cleaned = stripTopLevelYamlKey(innerLines, "filters");
+	if (stripAutoFilters) {
+		cleaned = stripTopLevelYamlKey(cleaned, "autoFilters");
+	}
+
+	if (!serializedFilters || serializedFilters.length === 0) {
+		return cleaned;
+	}
+
+	const filterLines = yamlSerializer({ filters: serializedFilters })
+		.trimEnd()
+		.split(/\r?\n/);
+
+	const stateIdx = cleaned.findIndex((l) => /^state\s*:/.test(l));
+	if (stateIdx >= 0) {
+		return [
+			...cleaned.slice(0, stateIdx),
+			...filterLines,
+			...cleaned.slice(stateIdx),
+		];
+	}
+
+	return [...cleaned, ...filterLines];
+}

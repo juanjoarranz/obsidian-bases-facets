@@ -37,6 +37,7 @@ interface FilterControlProps {
 	supportsAll?: boolean;
 	modeCaps?: DiscreteModeCapabilities;
 	textCandidates?: TextCandidate[];
+	reorderable?: boolean;
 	onChange: (next: FilterValue | undefined, isTyping?: boolean) => void;
 }
 
@@ -97,6 +98,7 @@ function DiscreteFilterControl({
 	isUnsupportedFormula,
 	supportsAll = false,
 	modeCaps,
+	reorderable = false,
 	onChange,
 }: FilterControlProps) {
 	const t = getMessages();
@@ -201,7 +203,12 @@ function DiscreteFilterControl({
 			onClick={(e) => e.stopPropagation()}
 		>
 			{layout === "inputs" && (
-				<span className="bf-input-label">{def.label}:</span>
+				<span
+					className="bf-input-label"
+					title={reorderable ? t.dragFilterTooltip : undefined}
+				>
+					{def.label}:
+				</span>
 			)}
 			<button
 				ref={triggerRef}
@@ -396,6 +403,7 @@ function TextFilterControl({
 	showCounts,
 	textDebounceMs,
 	textCandidates = [],
+	reorderable = false,
 	onChange,
 }: FilterControlProps) {
 	const t = getMessages();
@@ -667,7 +675,12 @@ function TextFilterControl({
 				onMouseDown={(e) => e.stopPropagation()}
 				onClick={(e) => e.stopPropagation()}
 			>
-				<span className="bf-input-label">{def.label}:</span>
+				<span
+					className="bf-input-label"
+					title={reorderable ? t.dragFilterTooltip : undefined}
+				>
+					{def.label}:
+				</span>
 				<input
 					ref={inputRef}
 					type="text"
@@ -803,6 +816,7 @@ function BooleanFilterControl({
 	def,
 	value,
 	layout,
+	reorderable = false,
 	onChange,
 }: FilterControlProps) {
 	const t = getMessages();
@@ -824,7 +838,12 @@ function BooleanFilterControl({
 				onMouseDown={(e) => e.stopPropagation()}
 				onClick={(e) => e.stopPropagation()}
 			>
-				<span className="bf-input-label">{def.label}:</span>
+				<span
+					className="bf-input-label"
+					title={reorderable ? t.dragFilterTooltip : undefined}
+				>
+					{def.label}:
+				</span>
 				<div className="bf-segmented">
 					{(["all", "yes", "no"] as const).map((opt) => (
 						<button
@@ -888,6 +907,7 @@ function RangeFilterControl({
 	def,
 	value,
 	layout,
+	reorderable = false,
 	onChange,
 }: FilterControlProps) {
 	const t = getMessages();
@@ -925,7 +945,12 @@ function RangeFilterControl({
 				onMouseDown={(e) => e.stopPropagation()}
 				onClick={(e) => e.stopPropagation()}
 			>
-				<span className="bf-input-label">{def.label}:</span>
+				<span
+					className="bf-input-label"
+					title={reorderable ? t.dragFilterTooltip : undefined}
+				>
+					{def.label}:
+				</span>
 				<input
 					type="number"
 					className="bf-num-input"
@@ -1048,6 +1073,7 @@ function DateRangeFilterControl({
 	value,
 	layout,
 	includeTime,
+	reorderable = false,
 	onChange,
 }: FilterControlProps & { includeTime: boolean }) {
 	const t = getMessages();
@@ -1100,7 +1126,12 @@ function DateRangeFilterControl({
 			onClick={(e) => e.stopPropagation()}
 		>
 			{layout === "inputs" && (
-				<span className="bf-input-label">{def.label}:</span>
+				<span
+					className="bf-input-label"
+					title={reorderable ? t.dragFilterTooltip : undefined}
+				>
+					{def.label}:
+				</span>
 			)}
 			<button
 				ref={triggerRef}

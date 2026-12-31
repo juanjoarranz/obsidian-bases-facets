@@ -106,6 +106,7 @@ filters:
 
 - **`pills` (default):** Compact pill buttons that open a dropdown when clicked. Active filters highlight in your theme accent color, and excluded (`NOT`) filters highlight in red. Works great when you have many filters.
 - **`inputs`:** Shows text search boxes, boolean toggles (`All | Yes | No`), and numeric `min / max` boxes directly on the bar so you can type or click without opening a menu. Great for dashboards with 3 to 5 filters.
+- **Drag-and-drop filter reordering:** Reorder filters directly on the bar at any time without opening the configurator. In `pills`, drag any pill horizontally; in `inputs`, drag any filter's label (`Author:`, `Status:`, etc.) so typing and text selection inside inputs keep working normally. The new order is saved automatically to your block's `filters:` YAML.
 
 ![Inputs Layout](docs/images/layout-inputs.png)
 
@@ -172,7 +173,8 @@ Save any combination of active filters as a one-click button right next to your 
 - **Create a preset:** Once you have active filters that do not already match a saved preset, click **`+ Preset`**, enter a name, optionally check **`Also switch to view "…"`**, and click **Save preset**.
 - **Use a preset:** Click any preset button (`★ My Active`) to apply its filters. The active preset highlights with your accent border; click it again to clear it.
 - **Edit, update, or delete:** Right-click any preset button to rename it or change its assigned view, update it with your current filters, or remove it.
-- **Reorder:** Drag and drop preset buttons horizontally to change their order.
+- **Reorder:** Drag and drop preset buttons horizontally to change their order (or drag vertically inside the overflow dropdown).
+- **Overflow dropdown (`maxVisiblePresets`):** By default, the first **5** presets appear inline and the rest collapse into a compact `+N ▾` dropdown right beside them. If an overflow preset is active, the overflow button highlights and shows its name (`★ My Preset (+2) ▾`). Inside the dropdown, you get search (when there are more than 5 overflow presets), vertical drag-and-drop reordering, and right-click actions including **Move to visible bar**. You can change the global default in **Settings → Bases Facets → Default visible presets** or override it per block in the Visual Configurator (`0` puts all presets into a single dropdown, `all` shows every preset inline).
 - **Stored in the block:** Presets are saved in the `presets:` section of your code block so they sync automatically with your note.
 
 ---
@@ -234,6 +236,7 @@ You choose *where* those active filters are saved globally in **Settings → Bas
 | `showConfigure` | `boolean` | `true` | Show the `⚙` Visual Configurator button. |
 | `showBaseToolbar` | `boolean` | `true` | Show Obsidian Bases' native top bar (Sort, Group, Filter, Properties, New). Set to `false` for a cleaner view with a compact results counter. |
 | `showSearch` | `boolean` | `false` | Show a global quick-search box in the header that searches across all visible columns (especially useful when `showBaseToolbar: false`). |
+| `maxVisiblePresets` | `number` \| `"all"` | Global setting (`5`) | Maximum presets shown inline before grouping the rest in an overflow dropdown. Use `0` to put all presets in a single dropdown, or `"all"` for unlimited inline buttons. |
 | `stickyHeader` | `boolean` | `false` | Keep the filter bar pinned at the top while scrolling long tables. |
 | `maxHeight` | `string` | `"84vh"` (when `stickyHeader: true`) | Maximum height for sticky-header blocks (for example `"600px"` or `"75vh"`). |
 | `filters` | `FilterDefinition[]` | `[]` | Ordered list of filters to display. |
@@ -361,6 +364,7 @@ Open **Settings → Bases Facets** to customize global defaults (all changes app
 - **Enable BasesView Probe:** Evaluates Bases formulas and complex view filters automatically (`on` by default; can be turned off if you do not use formulas).
 - **Cascading facets by default:** Dynamically update dropdown options across filters (`on` by default).
 - **Show live counts by default:** Show item counts next to dropdown options (`on` by default).
+- **Default visible presets:** Maximum number of presets shown inline before grouping the rest into an overflow dropdown (`5` by default; `0` places all presets in a dropdown, empty means unlimited).
 - **Text filter debounce (ms):** Short typing delay before updating the Base (`450` ms by default).
 - **Debug mode:** Show an optional diagnostics bar with timing and compiled filter details (`off` by default).
 

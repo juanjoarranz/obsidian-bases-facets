@@ -134,6 +134,35 @@ export class BasesFacetsSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
+			.setName(t.setMaxVisiblePresetsName)
+			.setDesc(t.setMaxVisiblePresetsDesc)
+			.addText((text) =>
+				text
+					.setPlaceholder(t.cfgMaxVisiblePresetsUnlimited)
+					.setValue(
+						this.plugin.settings.defaultMaxVisiblePresets === null ||
+							this.plugin.settings.defaultMaxVisiblePresets === undefined
+							? ""
+							: String(this.plugin.settings.defaultMaxVisiblePresets)
+					)
+					.onChange(async (val) => {
+						const trimmed = val.trim().toLowerCase();
+						if (!trimmed || trimmed === "all" || trimmed === "unlimited") {
+							this.plugin.settings.defaultMaxVisiblePresets = null;
+							await this.plugin.saveSettings();
+							return;
+						}
+						if (/^\d+$/.test(trimmed)) {
+							const num = parseInt(trimmed, 10);
+							if (num >= 0 && num <= 99) {
+								this.plugin.settings.defaultMaxVisiblePresets = num;
+								await this.plugin.saveSettings();
+							}
+						}
+					})
+			);
+
+		new Setting(containerEl)
 			.setName(t.setTextDebounceName)
 			.setDesc(t.setTextDebounceDesc)
 			.addText((text) =>

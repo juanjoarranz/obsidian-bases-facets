@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { App, BasesConfigFile, Modal, TFile, parseYaml, stringifyYaml } from "obsidian";
 import {
@@ -17,6 +17,7 @@ import {
 	blockConfigToDraft,
 	buildBlockYamlObject,
 } from "../parser/blockSerializer";
+import { parseMaxVisiblePresets } from "../parser/blockParser";
 import {
 	DiscoveredProperty,
 	discoverAvailableProperties,
@@ -96,6 +97,18 @@ function ConfigModalBody({
 	const [loadedBase, setLoadedBase] = useState<LoadedBaseInfo | null>(null);
 	const [discovered, setDiscovered] = useState<DiscoveredProperty[]>([]);
 	const [fieldSearch, setFieldSearch] = useState("");
+	const [maxVisiblePresetsInput, setMaxVisiblePresetsInput] = useState<string>(
+		() => {
+			if (initialConfig?.maxVisiblePresets === undefined) return "";
+			if (initialConfig.maxVisiblePresets === null) return "all";
+			return String(initialConfig.maxVisiblePresets);
+		}
+	);
+	const defaultPresetsLabel =
+		settings.defaultMaxVisiblePresets === null ||
+		settings.defaultMaxVisiblePresets === undefined
+			? t.cfgMaxVisiblePresetsUnlimited
+			: String(settings.defaultMaxVisiblePresets);
 	const [expandedAdvProp, setExpandedAdvProp] = useState<string | null>(null);
 	const [showYamlPreview, setShowYamlPreview] = useState(false);
 	const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
@@ -104,6 +117,10 @@ function ConfigModalBody({
 		position: "before" | "after";
 	} | null>(null);
 	const [armedDragIdx, setArmedDragIdx] = useState<number | null>(null);
+	// Populate Selected filters from the loaded base's active view columns on initial insert
+	// and whenever the user switches to a different Base file in the dropdown.
+	const shouldPopulateFiltersRef = useRef<boolean>(mode === "insert");
+	const hasChangedBaseRef = useRef<boolean>(false);
 
 	// Load selected .base file whenever `draft.basePath` changes
 	useEffect(() => {
@@ -189,18 +206,26 @@ function ConfigModalBody({
 			setDiscovered([]);
 			return;
 		}
+		const effectiveView =
+			draft.view && loadedBase.viewNames.includes(draft.view)
+				? draft.view
+				: loadedBase.viewNames[0];
 		const props = discoverAvailableProperties(
 			app,
 			loadedBase.config,
-			draft.view,
-			initialConfig?.filters.map((f) => f.property)
+			effectiveView,
+			hasChangedBaseRef.current
+				? undefined
+				: initialConfig?.filters.map((f) => f.property)
 		);
 		setDiscovered(props);
 
-		// In "insert" mode with no filters chosen yet, pre-populate with active view columns
-		if (mode === "insert") {
+		// Populate Selected filters with the active view's columns on initial insert
+		// or right after switching Base file in the dropdown.
+		if (shouldPopulateFiltersRef.current) {
+			shouldPopulateFiltersRef.current = false;
 			setDraft((prev) => {
-				if (prev.filters.length > 0 || prev.autoFilters) return prev;
+				if (prev.autoFilters) return prev;
 				const viewCols = props
 					.filter((p) => p.inActiveView)
 					.map<FilterDefinition>((p) => ({
@@ -216,7 +241,7 @@ function ConfigModalBody({
 				return { ...prev, filters: viewCols };
 			});
 		}
-	}, [app, loadedBase, draft.view, mode]);
+	}, [app, loadedBase, draft.view, initialConfig]);
 
 	const selectedViews = useMemo(() => {
 		const all = loadedBase?.viewNames ?? [];
@@ -429,15 +454,23 @@ function ConfigModalBody({
 							<span>{t.cfgBaseLabel}</span>
 							<select
 								value={loadedBase?.file.path ?? draft.basePath}
-								onChange={(e) =>
+								onChange={(e) => {
+									const nextPath = e.target.value;
+									if (nextPath === draft.basePath) return;
+									shouldPopulateFiltersRef.current = true;
+									hasChangedBaseRef.current = true;
+									setLoadedBase(null);
+									setDiscovered([]);
+									setFieldSearch("");
+									setExpandedAdvProp(null);
 									setDraft((prev) => ({
 										...prev,
-										basePath: e.target.value,
+										basePath: nextPath,
 										view: undefined,
 										views: undefined,
-										filters: mode === "insert" ? [] : prev.filters,
-									}))
-								}
+										filters: [],
+									}));
+								}}
 							>
 								{baseFiles.map((f) => (
 									<option key={f.path} value={f.path}>
@@ -680,6 +713,27 @@ function ConfigModalBody({
 								/>
 							</label>
 						)}
+
+						<label className="bf-cfg-inline-input">
+							<span>{t.cfgMaxVisiblePresets}</span>
+							<input
+								type="text"
+								value={maxVisiblePresetsInput}
+								placeholder={defaultPresetsLabel}
+								onChange={(e) => {
+									const val = e.target.value;
+									setMaxVisiblePresetsInput(val);
+									setDraft((prev) => ({
+										...prev,
+										maxVisiblePresets: parseMaxVisiblePresets(val),
+									}));
+								}}
+							/>
+							<InfoTooltip
+								id="bf-max-presets-tooltip"
+								text={t.cfgMaxVisiblePresetsTooltip(defaultPresetsLabel)}
+							/>
+						</label>
 					</div>
 
 					{/* Section 3: Visual Field Picker + Ordered Filter Builder */}

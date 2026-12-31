@@ -26,12 +26,14 @@ import {
 	parseBlockConfig,
 	serializeFilterStateForPersistence,
 } from "../parser/blockParser";
+import { serializeFilterDefinition } from "../parser/blockSerializer";
 import { DynamicInlineBridge } from "../bridge/dynamicInlineBridge";
 import { scanVaultMetadata } from "../data/metadataScanner";
 import { resolveFilterType } from "../data/facetEngine";
 import { BasesProbeHost } from "../data/basesProbeView";
 import {
 	isRecentSelfWrite,
+	persistFiltersIntoCodeBlock,
 	persistPresetsIntoCodeBlock,
 	persistStateIntoCodeBlock,
 	replaceCodeBlockContent,
@@ -598,6 +600,61 @@ class BasesFacetsRenderChild extends MarkdownRenderChild {
 		});
 	};
 
+	private handleReorderFilters = (
+		nextFilters: FilterDefinition[],
+		currentFilters: FilterStateMap,
+		currentView: string,
+		currentSearch = ""
+	) => {
+		if (!this.sourcePath || this.anchorLine < 0) return;
+
+		const wasAuto = Boolean(this.blockConfig.autoFilters);
+		this.blockConfig = {
+			...this.blockConfig,
+			autoFilters: false,
+			filters: nextFilters,
+		};
+
+		const serializedFilters = nextFilters.map((f) =>
+			serializeFilterDefinition(f, this.baseConfig)
+		);
+
+		const shouldFlushState = this.getPersistMode() === "block";
+		const statePayload = shouldFlushState
+			? this.buildStatePayload(
+					nextFilters,
+					currentFilters,
+					currentView,
+					currentSearch
+				)
+			: null;
+
+		if (shouldFlushState) {
+			this.hasUnsavedBlockState = false;
+			this.pendingBlockPayload = undefined;
+			this.pendingBlockSnapshot = null;
+			this.lastWrittenSnapshot = JSON.stringify(statePayload);
+			this.renderReact();
+		}
+
+		void persistFiltersIntoCodeBlock(
+			this.plugin.app,
+			this.sourcePath,
+			this.anchorLine,
+			serializedFilters,
+			{
+				stripAutoFilters: wasAuto,
+				stateToAlsoFlush: { shouldFlush: shouldFlushState, state: statePayload },
+			},
+			"bases-facets"
+		).then((ok) => {
+			if (ok && shouldFlushState && !this.destroyed) {
+				this.lastPersistAt = new Date().toLocaleTimeString();
+				this.renderReact();
+			}
+		});
+	};
+
 	private handleConfigureBlock = (
 		defs: FilterDefinition[],
 		currentFilters: FilterStateMap,
@@ -709,6 +766,7 @@ class BasesFacetsRenderChild extends MarkdownRenderChild {
 				onColumnSizeChanged={this.handleColumnSizeChanged}
 				onPersistState={this.handlePersistState}
 				onSavePresets={this.handleSavePresets}
+				onReorderFilters={this.handleReorderFilters}
 				onConfigureBlock={this.handleConfigureBlock}
 				hasUnsavedBlockState={this.hasUnsavedBlockState}
 				onFlushBlockState={this.handleFlushBlockState}

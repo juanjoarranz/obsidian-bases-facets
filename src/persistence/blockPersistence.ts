@@ -1,6 +1,7 @@
 import { App, TFile, stringifyYaml } from "obsidian";
 import { PersistedBlockState, PresetDefinition } from "../types";
 import {
+	spliceFiltersIntoBlockLines,
 	splicePresetsIntoBlockLines,
 	spliceStateIntoBlockLines,
 } from "./yamlSplice";
@@ -129,6 +130,39 @@ export async function persistPresetsIntoCodeBlock(
 		let next = splicePresetsIntoBlockLines(inner, presets, stringifyYaml);
 		if (stateToAlsoFlush?.shouldFlush) {
 			next = spliceStateIntoBlockLines(next, stateToAlsoFlush.state, stringifyYaml);
+		}
+		return next;
+	});
+}
+
+/**
+ * Persist reordered `filters:` (and optionally flush pending `state:` atomically in the same write)
+ * into the specific ```bases-facets``` code block YAML.
+ */
+export async function persistFiltersIntoCodeBlock(
+	app: App,
+	sourcePath: string,
+	anchorLine: number,
+	serializedFilters: Record<string, unknown>[],
+	options?: {
+		stripAutoFilters?: boolean;
+		stateToAlsoFlush?: { shouldFlush: boolean; state: PersistedBlockState | null };
+	},
+	blockFence = "bases-facets"
+): Promise<boolean> {
+	return modifyCodeBlockLines(app, sourcePath, anchorLine, blockFence, (inner) => {
+		let next = spliceFiltersIntoBlockLines(
+			inner,
+			serializedFilters,
+			stringifyYaml,
+			Boolean(options?.stripAutoFilters)
+		);
+		if (options?.stateToAlsoFlush?.shouldFlush) {
+			next = spliceStateIntoBlockLines(
+				next,
+				options.stateToAlsoFlush.state,
+				stringifyYaml
+			);
 		}
 		return next;
 	});

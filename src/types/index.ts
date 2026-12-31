@@ -29,6 +29,8 @@ export interface BasesFacetsSettings {
 	enableBasesProbe: boolean;
 	defaultFaceted: boolean;
 	defaultShowCounts: boolean;
+	/** Default max presets shown inline before grouping the rest into an overflow dropdown (0 = dropdown only, null = unlimited) */
+	defaultMaxVisiblePresets: number | null;
 	textDebounceMs: number;
 	showDiagnostics: boolean;
 	workspaceState: Record<string, PersistedBlockState>;
@@ -42,6 +44,7 @@ export const DEFAULT_SETTINGS: BasesFacetsSettings = {
 	enableBasesProbe: true,
 	defaultFaceted: true,
 	defaultShowCounts: true,
+	defaultMaxVisiblePresets: 5,
 	textDebounceMs: 450,
 	showDiagnostics: false,
 	workspaceState: {},
@@ -112,6 +115,8 @@ export interface BlockConfig {
 	showBaseToolbar?: boolean;
 	/** Show a global quick-search box in the block header searching across visible columns */
 	showSearch?: boolean;
+	/** Optional override for max presets shown inline before overflow dropdown (undefined = inherit default, 0 = dropdown only, null = unlimited) */
+	maxVisiblePresets?: number | null;
 	/** Keep filter bar (and Base headers) pinned while scrolling large result sets */
 	stickyHeader?: boolean;
 	/** Optional CSS max-height for the scrollable Base area when stickyHeader is enabled (default: "70vh") */
